@@ -81,6 +81,8 @@ footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:
 <div class="tabs"><a href="index.html">Images</a><a class="on" href="video.html">Video <span class="new">New</span></a></div>
 <label id="drop" for="file">Choose a video<small>MP4, MOV or WebM from your phone or computer. Free for clips up to 15 seconds. No account needed.</small></label>
 <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp" hidden>
+<section id="vdemo"><div class="demo" data-kind="phone" data-video="1"></div></section>
+<style>#vdemo:has(~ #editor:not([hidden])){display:none}</style>
 <section id="editor" hidden>
  <div class="card" id="stage"><canvas id="cv"></canvas></div>
  <div class="row"><button id="play">Play</button><input id="seek" type="range" min="0" max="1000" value="0" style="flex:1"><span id="tm" class="sub"></span></div>
@@ -808,4 +810,5 @@ $('#go').onclick=async()=>{
   }
 };
 </script>
+<script src="demo.js"></script>
 </body></html>
