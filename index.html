@@ -72,20 +72,6 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 .new{background:var(--hl);color:#12181b;border-radius:99px;font-size:.7rem;padding:1px 7px;margin-left:6px;vertical-align:middle}
 @media(max-width:560px){nav{display:none}}
 
-#demo{margin:24px 0 0;text-align:center}
-#demo h2{margin:0 0 4px;font-size:1.15rem}#demo p{margin:0 0 12px;color:var(--mu)}
-.ba{position:relative;max-width:360px;margin:0 auto;border:1px solid var(--bd);border-radius:12px;overflow:hidden;touch-action:pan-y;user-select:none;background:#fff;--p:45%}
-.rc{padding:36px 18px 16px;text-align:left;font-size:.9rem;line-height:1.35;background:#fff}
-.rc .ok{font-weight:800;color:#0a7a3d;margin-bottom:2px}.rc .am{font:800 1.5rem Georgia,serif;margin-bottom:10px}
-.rc dl{margin:0}.rc dt{color:var(--mu);font-size:.75rem;margin-top:9px}.rc dd{margin:0;font-weight:600}
-.rc .px{display:inline-block;min-width:11em;background:repeating-linear-gradient(90deg,#2b3236 0 6px,#3d454a 6px 12px);color:transparent;border-radius:2px;user-select:none}
-.ba .after{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
-.ba .tag{position:absolute;top:8px;font:700 .7rem system-ui;background:#12181b;color:#fff;padding:2px 8px;border-radius:99px;opacity:.85}
-.ba .tag.l{left:8px}.ba .tag.r{right:8px}
-.ba .knob{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#12181b;transform:translateX(-1px);pointer-events:none}
-.ba .knob::after{content:"\2039 \203A";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#12181b;color:#fff;border-radius:99px;padding:6px 10px;font-weight:800;white-space:nowrap}
-.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
-#demo:has(~ #editor:not([hidden])){display:none}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Screenshot Privacy Cleaner", "url": "https://screenshotprivacycleaner.com/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "description": "Free online tool that automatically finds and hides emails, phone numbers, card numbers, links and faces in screenshots, photos and videos. It runs in your browser, so files are not uploaded.", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "0", "highPrice": "6"}, "publisher": {"@type": "Organization", "name": "Dev Webby", "url": "https://screenshotprivacycleaner.com/", "email": "support@screenshotprivacycleaner.com"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my image uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Detection and hiding run in your browser."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You only need one for full-quality downloads."}}, {"@type": "Question", "name": "What can it find?", "acceptedAnswer": {"@type": "Answer", "text": "Emails, phone numbers, card numbers, links and faces. You can also draw over anything yourself."}}, {"@type": "Question", "name": "Who makes Screenshot Privacy Cleaner?", "acceptedAnswer": {"@type": "Answer", "text": "It is made by Dev Webby. Contact: support@screenshotprivacycleaner.com."}}]}</script>
@@ -118,11 +104,8 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 <div class="tabs"><a class="on" href="index.html">Images</a><a href="video.html">Video <span class="new">New</span></a></div>
 <label id="drop" for="file">Choose a screenshot, drop it here, or paste it<small>PNG, JPG or WebP. No account needed.</small></label>
 <input id="file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif" hidden>
-<section id="demo" aria-label="Before and after example">
-<h2>See what it does</h2><p>Drag the line. (Sample data, not real.)</p>
-<div class="ba" id="ba"><div class="rc"><div class="ok">Transfer successful</div><div class="am">&#8358;25,000.00</div><dl><dt>To</dt><dd>Ada Obi</dd><dt>Account number</dt><dd>0123456789</dd><dt>Phone</dt><dd>0803 123 4567</dd><dt>Email</dt><dd>ada.obi@example.com</dd><dt>Reference</dt><dd>2026112900123</dd></dl></div><div class="after" aria-hidden="true"><div class="rc"><div class="ok">Transfer successful</div><div class="am">&#8358;25,000.00</div><dl><dt>To</dt><dd><span class="px">Ada Obi</span></dd><dt>Account number</dt><dd><span class="px">0123456789</span></dd><dt>Phone</dt><dd><span class="px">0803 123 4567</span></dd><dt>Email</dt><dd><span class="px">ada.obi@example.com</span></dd><dt>Reference</dt><dd>2026112900123</dd></dl></div></div><span class="tag l">After</span><span class="tag r">Before</span><div class="knob"></div><input type="range" min="0" max="100" value="45" aria-label="Compare before and after"></div>
-</section>
-<script>(function(){var b=document.getElementById('ba'),r=b.querySelector('input');function u(){b.style.setProperty('--p',r.value+'%')}r.addEventListener('input',u);var d=0;function nudge(){if(d>=100)return;d+=2;var v=45+Math.sin(d/100*Math.PI*2)*30;if(!b.dataset.t){r.value=v;u();requestAnimationFrame(nudge)}}r.addEventListener('pointerdown',function(){b.dataset.t=1});setTimeout(function(){if(!b.dataset.t)requestAnimationFrame(nudge)},900)})();</script>
+<div class="demo" data-kind="account" id="homedemo"></div>
+<style>#homedemo:has(~ #editor:not([hidden])){display:none}</style>
 <section id="editor" hidden>
  <div class="card" id="stage"><canvas id="cv"></canvas></div>
  <p class="sub" style="margin:0 0 8px">Drag on the image to hide an area.</p>
@@ -560,5 +543,6 @@ async function onDownload(full){
 $('#dl').onclick=()=>onDownload(false);
 $('#dlf').onclick=()=>onDownload(true);
 </script>
+<script src="demo.js"></script>
 </body>
 </html>
