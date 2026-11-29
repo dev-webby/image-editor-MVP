@@ -7,7 +7,7 @@ document.querySelectorAll('.demo').forEach(function(el){
 var k=el.getAttribute('data-img')||M[el.getAttribute('data-kind')],v=el.getAttribute('data-video')==='1';if(!k)return;
 var b=document.createElement('div');b.className='ba';
 var a=new Image(),c=new Image();a.alt='After: private details hidden';c.alt='Before: private details visible';
-a.src=base+'demo/'+k+'-after.jpg';c.src=base+'demo/'+k+'-before.jpg';
+a.src=base+'demo-'+k+'-after.jpg';c.src=base+'demo-'+k+'-before.jpg';
 var bad=function(){b.remove()};a.onerror=bad;c.onerror=bad;
 var af=document.createElement('div');af.className='after';af.setAttribute('aria-hidden','true');af.appendChild(a);
 b.appendChild(c);b.appendChild(af);
