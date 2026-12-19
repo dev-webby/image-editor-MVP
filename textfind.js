@@ -139,6 +139,17 @@ TF.matches = function (words, cats) {
       if (v < words.length && n >= 6) out.push({ cat, i: v, j: words.length - 1, label: true });
     }
   }
+  // NIN slips print the number as 4-3-4. When the reader garbles or cuts off the last group, still hide the whole number.
+  if (want('id')) {
+    const labelled = /identif|national|\bnin\b|nimc|bvn/i.test(t);
+    for (let k = 0; k + 2 < words.length; k++) {
+      const a = fixDigits(strip(words[k].text)), b = fixDigits(strip(words[k + 1].text)), c = strip(words[k + 2].text), cd = fixDigits(c);
+      if (!/^[1-9]\d{3}$/.test(a) || !/^\d{3}$/.test(b) || !/^[\dA-Za-z|!]{1,5}$/.test(c) || /^\d{4}$/.test(cd)) continue;
+      if (!labelled && !/\d/.test(cd)) continue;
+      if (out.some(o => o.i <= k + 2 && o.j >= k)) continue;
+      out.push({ cat: 'id', i: k, j: k + 2, ext: true });
+    }
+  }
   if (want('url')) {
     RE_URL.lastIndex = 0;
     let m;
@@ -267,6 +278,163 @@ function loadJsQR() {
   });
   return jsqrP;
 }
+/* Finds QR codes by their three square corner marks (stripes in the ratio 1:1:3:1:1).
+   It does not need to read the code, so it still works on blurry, tilted or screen photos.
+   Returns [{x,y,w,h}] in the picture's own pixels. */
+TF.qrLocate = function (src) {
+  const W0 = src.width || src.naturalWidth, H0 = src.height || src.naturalHeight;
+  const long = Math.max(W0, H0), ks = [];
+  [2000, 1400, 1000, 700, 500, 350, 250].forEach(L => { const k = Math.min(1, L / long); if (long * k >= 120 && !ks.some(z => Math.abs(z - k) < 0.02)) ks.push(k); });
+  const boxes = [];
+  for (const k of ks) {
+    const w = Math.max(16, Math.round(W0 * k)), h = Math.max(16, Math.round(H0 * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(src, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, n = w * h;
+    const gr = new Uint8Array(n);
+    for (let i = 0, p = 0; i < n; i++, p += 4) gr[i] = (d[p] * 77 + d[p + 1] * 150 + d[p + 2] * 29) >> 8;
+    // black/white by comparing each pixel with the average of its neighbourhood (handles uneven light)
+    const I = new Uint32Array((w + 1) * (h + 1));
+    for (let j = 0; j < h; j++) { let s = 0; for (let i = 0; i < w; i++) { s += gr[j * w + i]; I[(j + 1) * (w + 1) + i + 1] = I[j * (w + 1) + i + 1] + s; } }
+    const R = 12, bw = new Uint8Array(n);
+    for (let j = 0; j < h; j++) {
+      const y0 = Math.max(0, j - R), y1 = Math.min(h, j + R + 1);
+      for (let i = 0; i < w; i++) {
+        const x0 = Math.max(0, i - R), x1 = Math.min(w, i + R + 1);
+        const s = I[y1 * (w + 1) + x1] - I[y0 * (w + 1) + x1] - I[y1 * (w + 1) + x0] + I[y0 * (w + 1) + x0];
+        bw[j * w + i] = gr[j * w + i] * (x1 - x0) * (y1 - y0) < s * 0.88 ? 1 : 0;
+      }
+    }
+    // how busy (many black/white changes) a patch is, per module length; codes are busy, blank paper is not
+    const strip = (x0, y0, x1, y1, m) => {
+      x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); x1 = Math.min(w, Math.round(x1)); y1 = Math.min(h, Math.round(y1));
+      if (x1 - x0 < 1 || y1 - y0 < 1) return null;
+      let area = 0, blk = 0, tr = 0;
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+        const v = bw[j * w + i]; area++; blk += v;
+        if (i > x0 && bw[j * w + i - 1] !== v) tr++; if (j > y0 && bw[(j - 1) * w + i] !== v) tr++;
+      }
+      return [tr / area * m / 2, blk / area];
+    };
+    const busy = (x0, y0, x1, y1, m) => { const d = strip(x0, y0, x1, y1, m); return !!d && d[0] >= .25 && d[1] >= .2 && d[1] <= .85; };
+    // look along a line for black-white-black-white-black runs in the ratio 1:1:3:1:1
+    const line = (get, len, cb) => {
+      const runs = [], starts = []; let cur = get(0), st = 0;
+      for (let i = 1; i <= len; i++) { const v = i < len ? get(i) : -1; if (v !== cur) { runs.push(i - st); starts.push(st); st = i; cur = v; } }
+      let first = get(0);
+      for (let r = 0; r + 4 < runs.length; r++) {
+        const isBlack = (first === 1) === (r % 2 === 0);
+        if (!isBlack) continue;
+        const a = runs[r], b = runs[r + 1], cc = runs[r + 2], dd = runs[r + 3], e = runs[r + 4], m = (a + b + cc + dd + e) / 7;
+        if (m < 1.5) continue;
+        if (Math.abs(a - m) < .7 * m && Math.abs(b - m) < .7 * m && Math.abs(cc - 3 * m) < 1.3 * m && Math.abs(dd - m) < .7 * m && Math.abs(e - m) < .7 * m)
+          cb(starts[r + 2] + cc / 2, m);
+      }
+    };
+    // a real corner mark also shows the 1:1:3:1:1 stripes along both diagonals
+    const diag = (cx, cy, m) => {
+      const r = Math.round(5 * m);
+      for (const sy of [1, -1]) {
+        let hit = false;
+        line(t => { const X = Math.round(cx - r + t), Y = Math.round(cy - sy * r + sy * t); return X >= 0 && X < w && Y >= 0 && Y < h ? bw[Y * w + X] : 0; }, 2 * r + 1, (c, mm) => { if (Math.abs(c - r) < 1.8 * m) hit = true; });
+        if (!hit) return false;
+      }
+      return true;
+    };
+    const cands = [];
+    for (let j = 0; j < h && cands.length < 6000; j++) line(i => bw[j * w + i], w, (cx, m) => {
+      // confirm in the vertical direction at this column
+      const col = Math.round(cx), ya = Math.max(0, Math.round(j - 5 * m)), yb = Math.min(h, Math.round(j + 5 * m));
+      line(t => bw[(ya + t) * w + col], yb - ya, (cy, m2) => { if (Math.abs(ya + cy - j) < 1.6 * m && m2 / m < 1.5 && m / m2 < 1.5 && diag(cx, ya + cy, (m + m2) / 2)) cands.push([cx, ya + cy, (m + m2) / 2]); });
+    });
+    // merge candidates that sit on the same corner mark
+    const cs = [];
+    for (const q of cands) {
+      const o = cs.find(z => Math.hypot(z[0] / z[3] - q[0], z[1] / z[3] - q[1]) < 1.5 * q[2]);
+      if (o) { o[0] += q[0]; o[1] += q[1]; o[2] += q[2]; o[3]++; } else cs.push([q[0], q[1], q[2], 1]);
+    }
+    const P = cs.filter(z => z[3] >= 2).map(z => ({ x: z[0] / z[3], y: z[1] / z[3], m: z[2] / z[3] })).slice(0, 120);
+    // three marks that form a right-angled corner make a QR code
+    for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) for (let e = b + 1; e < P.length; e++) {
+      const T = [P[a], P[b], P[e]], mm = T.map(t => t.m), mx = Math.max(...mm), mn = Math.min(...mm);
+      if (mx / mn > 1.7) continue;
+      let best = null;
+      for (let v = 0; v < 3; v++) {
+        const C = T[v], A = T[(v + 1) % 3], B = T[(v + 2) % 3];
+        const ux = A.x - C.x, uy = A.y - C.y, vx = B.x - C.x, vy = B.y - C.y, l1 = Math.hypot(ux, uy), l2 = Math.hypot(vx, vy);
+        const avg = (mx + mn) / 2, cos = (ux * vx + uy * vy) / (l1 * l2);
+        if (Math.abs(cos) > 0.4 || Math.max(l1, l2) / Math.min(l1, l2) > 1.6) continue;
+        const dm = Math.max(l1, l2) / avg; if (dm < 9 || dm > 180) continue;
+        best = { C, A, B };
+      }
+      if (!best) continue;
+      const { C, A, B } = best, D = { x: A.x + B.x - C.x, y: A.y + B.y - C.y }, ctr = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+      const m = (C.m + A.m + B.m) / 3, pts = [C, A, B, D].map(p => {
+        const dx = p.x - ctr.x, dy = p.y - ctr.y, l = Math.hypot(dx, dy) || 1; return [p.x + dx / l * 5.5 * m, p.y + dy / l * 5.5 * m];
+      });
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const x0 = Math.max(0, Math.min(...xs)), y0 = Math.max(0, Math.min(...ys)), x1 = Math.min(w, Math.max(...xs)), y1 = Math.min(h, Math.max(...ys));
+      if (!busy(x0, y0, x1, y1, m)) continue;
+      boxes.push({ x: x0 / k, y: y0 / k, w: (x1 - x0) / k, h: (y1 - y0) / k, p: 1 });
+    }
+    // Aztec-style codes (like the one on a NIN slip) have no corner marks, only a target of square rings in the middle
+    const ring = (get, len, cb) => {
+      const runs = [], starts = []; let cur = get(0), st = 0; const first = cur;
+      for (let i = 1; i <= len; i++) { const v = i < len ? get(i) : -1; if (v !== cur) { runs.push(i - st); starts.push(st); st = i; cur = v; } }
+      for (let r = 0; r + 8 < runs.length; r++) {
+        if ((first === 1) !== (r % 2 === 0)) continue;
+        let sum = 0; for (let t = 0; t < 9; t++) sum += runs[r + t];
+        const m = sum / 9; if (m < 1.4) continue;
+        let ok = true; for (let t = 0; t < 9 && ok; t++) if (Math.abs(runs[r + t] - m) > .55 * m) ok = false;
+        if (ok) cb(starts[r + 4] + runs[r + 4] / 2, m);
+      }
+    };
+    const diagRing = (cx, cy, m) => {
+      const r = Math.round(5 * m);
+      for (const sy of [1, -1]) {
+        let hit = false;
+        ring(t => { const X = Math.round(cx - r + t), Y = Math.round(cy - sy * r + sy * t); return X >= 0 && X < w && Y >= 0 && Y < h ? bw[Y * w + X] : 0; }, 2 * r + 1, (c) => { if (Math.abs(c - r) < 1.8 * m) hit = true; });
+        if (!hit) return false;
+      }
+      return true;
+    };
+    const rc = [];
+    for (let j = 0; j < h && rc.length < 4000; j++) ring(i => bw[j * w + i], w, (cx, m) => {
+      const col = Math.round(cx), ya = Math.max(0, Math.round(j - 6 * m)), yb = Math.min(h, Math.round(j + 6 * m));
+      ring(t => bw[(ya + t) * w + col], yb - ya, (cy, m2) => { if (Math.abs(ya + cy - j) < 1.2 * m && m2 / m < 1.6 && m / m2 < 1.6 && diagRing(cx, ya + cy, (m + m2) / 2)) rc.push([cx, ya + cy, (m + m2) / 2]); });
+    });
+    const rs = [];
+    for (const q of rc) {
+      const o = rs.find(z => Math.hypot(z[0] / z[3] - q[0], z[1] / z[3] - q[1]) < 2 * q[2]);
+      if (o) { o[0] += q[0]; o[1] += q[1]; o[2] += q[2]; o[3]++; } else rs.push([q[0], q[1], q[2], 1]);
+    }
+    for (const z of rs.filter(z => z[3] >= 2).slice(0, 30)) {
+      const cx = z[0] / z[3], cy = z[1] / z[3], m = z[2] / z[3], step = Math.max(1, Math.round(m));
+      let half = 4.5 * m, fail = 0, good = half, seen = false;
+      for (let it = 0; it < 120 && fail < 2; it++) {
+        const e = half + step, sd = [[cx - e, cy - e, cx - half, cy + e], [cx + half, cy - e, cx + e, cy + e], [cx - e, cy - e, cx + e, cy - half], [cx - e, cy + half, cx + e, cy + e]];
+        let pass = 0;
+        for (const q of sd) { const dn = strip(q[0], q[1], q[2], q[3], m); if (dn && dn[0] >= .34 && dn[1] >= .25 && dn[1] <= .8) pass++; }
+        if (pass >= 3) { fail = 0; good = e; seen = true; } else if (seen || it >= 8) fail++;
+        half = e;
+      }
+      if (!seen) continue;
+      const L = good + step, Rr = L, T = L, B = L, bwid = 2 * L, bhei = 2 * L;
+      if (bwid < 11 * m || bwid > 200 * m) continue;
+      const x0 = Math.max(0, cx - L - .5 * m), y0 = Math.max(0, cy - T - .5 * m), x1 = Math.min(w, cx + Rr + .5 * m), y1 = Math.min(h, cy + B + .5 * m);
+      boxes.push({ x: x0 / k, y: y0 / k, w: (x1 - x0) / k, h: (y1 - y0) / k, p: 0 });
+    }
+  }
+  // keep one box per code
+  const out = [];
+  boxes.sort((p, q) => (q.p - p.p) || (q.w * q.h - p.w * p.h));
+  for (const r of boxes) {
+    const dup = out.some(o => { const iw = Math.min(o.x + o.w, r.x + r.w) - Math.max(o.x, r.x), ih = Math.min(o.y + o.h, r.y + r.h) - Math.max(o.y, r.y); return iw > 0 && ih > 0 && iw * ih > 0.3 * Math.min(o.w * o.h, r.w * r.h); });
+    if (!dup) out.push(r);
+  }
+  return out;
+};
+
 TF.qr = async function (src, opts) {
   opts = opts || {};
   const W = src.width || src.naturalWidth, H = src.height || src.naturalHeight;
@@ -286,6 +454,7 @@ TF.qr = async function (src, opts) {
       for (const b of await bd.detect(c)) { const q = b.boundingBox; add(q.x, q.y, q.width, q.height); }
     } catch (e) { /* not supported for this format list: fall through to the library */ }
   }
+  try { for (const r of TF.qrLocate(src)) add(r.x * k, r.y * k, r.w * k, r.h * k); } catch (e) { /* the reader below still runs */ }
   const J = await loadJsQR();
   if (J) {
     // find one code at a time, blank it out, look again
@@ -325,7 +494,8 @@ TF.scan = async function (src, cats, ocr, opts) {
     for (const row of TF.rows(words)) {
       for (const m of TF.matches(row, cats)) {
         const ws = row.slice(m.i, m.j + 1), pad = Math.max(3, (ws[0].y1 - ws[0].y0) * .18);
-        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad, x1 = Math.max.apply(null, ws.map(w => w.x1)) + pad;
+        const cw = (ws[0].x1 - ws[0].x0) / 4;   // one digit's width, used when the last group was cut short
+        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad, x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[ws.length - 1].x0 + 4.4 * cw : 0) + pad;
         const y0 = Math.min.apply(null, ws.map(w => w.y0)) - pad, y1 = Math.max.apply(null, ws.map(w => w.y1)) + pad;
         const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => rot.toOrig(p[0], p[1]));
         found.push({ cat: m.cat, q: q, text: ws.map(w => w.text).join(' '), a: a, n: ws.length });

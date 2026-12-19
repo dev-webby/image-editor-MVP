@@ -27,7 +27,7 @@
   alt.innerHTML='Or <a href="'+target+'">open the full tool</a>.';
   btn.replaceWith(lab);lab.after(alt);
 
-  function go(){location.href=target+'?from=guide'+(focus?'&focus='+focus:'')}
+  function go(){location.href=target+'?from=guide'+(focus?'&focus='+focus:'')+'&t='+Date.now()}
   function put(f){
     msg.textContent='Opening your '+(video?'video':'image')+'…';sub.textContent='';
     try{
