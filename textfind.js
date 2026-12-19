@@ -139,15 +139,40 @@ TF.matches = function (words, cats) {
       if (v < words.length && n >= 6) out.push({ cat, i: v, j: words.length - 1, label: true });
     }
   }
+  // Card numbers read from a photo often come out as 4-digit groups with a stray mark between them. Join them up.
+  if (want('card')) {
+    const clean = x => fixDigits(x).replace(/[\s\/|\\.,\-]/g, '');
+    for (let k = 0; k < words.length; k++) {
+      let total = 0, best = -1;
+      for (let j = k; j < words.length; j++) {
+        const c = clean(words[j].text);
+        if (!/^[\d*]+$/.test(c) || c.length > 8) break;
+        total += c.length;
+        if (total > 19) break;
+        if (total >= 15 && j > k && clean(words[k].text).charAt(0) !== '0') {
+          const lens = words.slice(k, j + 1).map(x => clean(x.text).length);
+          if (lens.filter(n => n === 3).length <= 1 && lens.filter(n => n !== 4).length <= 2) best = j;   // phone numbers (4-3-4) do not pass
+        }
+      }
+      if (best > k) {
+        for (let q = out.length - 1; q >= 0; q--) if (out[q].i >= k && out[q].j <= best && out[q].cat !== 'email') out.splice(q, 1);
+        out.push({ cat: 'card', i: k, j: best });
+        k = best;
+      }
+    }
+  }
   // NIN slips print the number as 4-3-4. When the reader garbles or cuts off the last group, still hide the whole number.
   if (want('id')) {
     const labelled = /identif|national|\bnin\b|nimc|bvn/i.test(t);
-    for (let k = 0; k + 2 < words.length; k++) {
-      const a = fixDigits(strip(words[k].text)), b = fixDigits(strip(words[k + 1].text)), c = strip(words[k + 2].text), cd = fixDigits(c);
-      if (!/^[1-9]\d{3}$/.test(a) || !/^\d{3}$/.test(b) || !/^[\dA-Za-z|!]{1,5}$/.test(c) || /^\d{4}$/.test(cd)) continue;
-      if (!labelled && !/\d/.test(cd)) continue;
-      if (out.some(o => o.i <= k + 2 && o.j >= k)) continue;
-      out.push({ cat: 'id', i: k, j: k + 2, ext: true });
+    const re = /(^|[^\d])([1-9]\d{3}[ .,]\d{3}[ .,]?[\dA-Za-z|!]{1,5})(?!\d)/g;
+    let m;
+    while ((m = re.exec(t2))) {
+      const a0 = m.index + m[1].length, tail = m[2].split(/[ .,]/).pop();
+      if (/^\d{4}$/.test(tail) || /^\d{4}$/.test(fixDigits(tail))) continue;
+      if (!labelled && !/\d/.test(fixDigits(tail))) continue;
+      const r = range(a0, a0 + m[2].length);
+      if (!r || out.some(o => o.i <= r[1] && o.j >= r[0])) continue;
+      out.push({ cat: 'id', i: r[0], j: r[1], ext: true });
     }
   }
   if (want('url')) {
@@ -421,7 +446,7 @@ TF.qrLocate = function (src) {
       if (!seen) continue;
       const L = good + step, Rr = L, T = L, B = L, bwid = 2 * L, bhei = 2 * L;
       if (bwid < 11 * m || bwid > 200 * m) continue;
-      const x0 = Math.max(0, cx - L - .5 * m), y0 = Math.max(0, cy - T - .5 * m), x1 = Math.min(w, cx + Rr + .5 * m), y1 = Math.min(h, cy + B + .5 * m);
+      const x0 = Math.max(0, cx - L - 3 * m), y0 = Math.max(0, cy - T - 3 * m), x1 = Math.min(w, cx + Rr + 3 * m), y1 = Math.min(h, cy + B + 3 * m);
       boxes.push({ x: x0 / k, y: y0 / k, w: (x1 - x0) / k, h: (y1 - y0) / k, p: 0 });
     }
   }
@@ -483,7 +508,7 @@ TF.scan = async function (src, cats, ocr, opts) {
   if (opts.sweep) [-24, -16, -8, 8, 16, 24].forEach(a => { if (angles.every(b => Math.abs(b - a) > 3)) angles.push(a); });
   const passes = [];
   angles.forEach((a, i) => { passes.push([a, i === 0 ? 3 : 11]); if (i === 0) passes.push([a, 11]); });
-  const found = [];
+  const found = [], labels = [];
   for (let pi = 0; pi < passes.length; pi++) {
     const [a, psm] = passes[pi];
     prog(pi, passes.length, a);
@@ -495,12 +520,23 @@ TF.scan = async function (src, cats, ocr, opts) {
       for (const m of TF.matches(row, cats)) {
         const ws = row.slice(m.i, m.j + 1), pad = Math.max(3, (ws[0].y1 - ws[0].y0) * .18);
         const cw = (ws[0].x1 - ws[0].x0) / 4;   // one digit's width, used when the last group was cut short
-        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad, x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[ws.length - 1].x0 + 4.4 * cw : 0) + pad;
+        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad, x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[0].x0 + 14 * cw : 0) + pad;
         const y0 = Math.min.apply(null, ws.map(w => w.y0)) - pad, y1 = Math.max.apply(null, ws.map(w => w.y1)) + pad;
         const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => rot.toOrig(p[0], p[1]));
         found.push({ cat: m.cat, q: q, text: ws.map(w => w.text).join(' '), a: a, n: ws.length });
       }
+      if (cats.indexOf('id') >= 0 && /national\s+ident|identif\w*\s+num/i.test(row.map(w => w.text).join(' '))) {
+        // the label sits just above the number: remember the strip under it, used if no number was read there
+        const lx0 = Math.min.apply(null, row.map(w => w.x0)), lx1 = Math.max.apply(null, row.map(w => w.x1)), ly0 = Math.min.apply(null, row.map(w => w.y0)), ly1 = Math.max.apply(null, row.map(w => w.y1));
+        const lw = lx1 - lx0, lh = ly1 - ly0, X0 = lx0 - .3 * lw, X1 = lx1 + .4 * lw, Y0 = ly1 - .1 * lh, Y1 = ly1 + 3.6 * lh;
+        labels.push([[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(p => rot.toOrig(p[0], p[1])));
+      }
     }
+  }
+  for (const L of labels) {
+    const xs = L.map(p => p[0]), ys = L.map(p => p[1]), bx0 = Math.min.apply(null, xs), bx1 = Math.max.apply(null, xs), by0 = Math.min.apply(null, ys), by1 = Math.max.apply(null, ys);
+    const hit = found.some(f => { if (f.cat !== 'id') return false; const cx = f.q.reduce((s2, p) => s2 + p[0], 0) / 4, cy = f.q.reduce((s2, p) => s2 + p[1], 0) / 4; return cx > bx0 && cx < bx1 && cy > by0 && cy < by1; });
+    if (!hit) found.push({ cat: 'id', q: L, text: 'ID number', a: 0, n: 1 });
   }
   // keep one box per spot: drop a box mostly covered by a bigger or equal one of the same kind
   found.sort((p, q) => (q.text.length - p.text.length) || (polyArea(p.q) - polyArea(q.q)));
