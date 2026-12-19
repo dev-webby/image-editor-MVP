@@ -520,7 +520,7 @@ TF.scan = async function (src, cats, ocr, opts) {
       for (const m of TF.matches(row, cats)) {
         const ws = row.slice(m.i, m.j + 1), pad = Math.max(3, (ws[0].y1 - ws[0].y0) * .18);
         const cw = (ws[0].x1 - ws[0].x0) / 4;   // one digit's width, used when the last group was cut short
-        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad - (m.ext ? 1.5 * cw : 0), x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[0].x0 + 19 * cw : 0) + pad;
+        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad - (m.ext ? 1.5 * cw : 0), x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[0].x0 + Math.max(19 * cw, 10.5 * (ws[0].y1 - ws[0].y0)) : 0) + pad;
         const y0 = Math.min.apply(null, ws.map(w => w.y0)) - pad, y1 = Math.max.apply(null, ws.map(w => w.y1)) + pad;
         const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => rot.toOrig(p[0], p[1]));
         found.push({ cat: m.cat, q: q, text: ws.map(w => w.text).join(' '), a: a, n: ws.length });
@@ -536,7 +536,7 @@ TF.scan = async function (src, cats, ocr, opts) {
   for (const L of labels) {
     const xs = L.map(p => p[0]), ys = L.map(p => p[1]), bx0 = Math.min.apply(null, xs), bx1 = Math.max.apply(null, xs), by0 = Math.min.apply(null, ys), by1 = Math.max.apply(null, ys);
     const hit = found.some(f => { if (f.cat !== 'id') return false; const cx = f.q.reduce((s2, p) => s2 + p[0], 0) / 4, cy = f.q.reduce((s2, p) => s2 + p[1], 0) / 4; return cx > bx0 && cx < bx1 && cy > by0 && cy < by1; });
-    if (!hit) found.push({ cat: 'id', q: L, text: 'ID number', a: 0, n: 1 });
+    found.push({ cat: 'id', q: L, text: 'ID number', a: 0, n: 1 });   // always hide the strip under the label: it holds the number
   }
   // keep one box per spot: drop a box mostly covered by a bigger or equal one of the same kind
   found.sort((p, q) => (q.text.length - p.text.length) || (polyArea(p.q) - polyArea(q.q)));
