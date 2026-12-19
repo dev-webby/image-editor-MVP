@@ -520,7 +520,7 @@ TF.scan = async function (src, cats, ocr, opts) {
       for (const m of TF.matches(row, cats)) {
         const ws = row.slice(m.i, m.j + 1), pad = Math.max(3, (ws[0].y1 - ws[0].y0) * .18);
         const cw = (ws[0].x1 - ws[0].x0) / 4;   // one digit's width, used when the last group was cut short
-        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad, x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[0].x0 + 14 * cw : 0) + pad;
+        const x0 = Math.min.apply(null, ws.map(w => w.x0)) - pad - (m.ext ? 1.5 * cw : 0), x1 = Math.max(Math.max.apply(null, ws.map(w => w.x1)), m.ext ? ws[0].x0 + 19 * cw : 0) + pad;
         const y0 = Math.min.apply(null, ws.map(w => w.y0)) - pad, y1 = Math.max.apply(null, ws.map(w => w.y1)) + pad;
         const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(p => rot.toOrig(p[0], p[1]));
         found.push({ cat: m.cat, q: q, text: ws.map(w => w.text).join(' '), a: a, n: ws.length });
