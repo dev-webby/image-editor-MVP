@@ -220,6 +220,7 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 <script src="textfind.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script>
+const ga=(n,p)=>{try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}};
 const $=s=>document.querySelector(s), cv=$('#cv'), ctx=cv.getContext('2d');
 let img=null, regions=[], hist=[], drag=null;
 const FREE_MAX=1280, FREE_Q=.6;               // free plan: smaller, more compressed export
@@ -271,6 +272,7 @@ async function load(f){
     c.naturalWidth=c.width;c.naturalHeight=c.height;if(src.close)src.close();
     img=c;cv.width=c.width;cv.height=c.height;regions=[];hist=[];
     $('#drop').hidden=true;$('#editor').hidden=false;list();draw();dst('');
+    ga('image_uploaded',{file_type:f.type||'unknown'});
   }catch(e){
     const hz=/\.(heic|heif)$/i.test(f.name)||/heic|heif/i.test(f.type);
     fail(hz?'This iPhone photo (HEIC) could not be converted. Check your connection, or share it from Photos as JPG, and try again.'
@@ -455,7 +457,9 @@ async function runScan(deep){
           regions.push({x:b.originX-p,y:b.originY-p,w:b.width+2*p,h:b.height+2*p,label:'face',on:true})});
       }catch(e){msg=' Face model could not load. Check your connection or draw over faces by hand.'}
     }
-    st.textContent=`Found ${regions.filter(r=>r.label!=='Manual').length} item(s).${msg} Uncheck any you want to keep.`+(deep?'':' Missed something? Press “Look harder”.')+(on.includes('face')?' [Face finder: '+faceEngine()+']':'');
+    const foundCount=regions.filter(r=>r.label!=='Manual').length;
+    ga('image_scanned',{scan_type:deep?'deep':'standard',categories:on.join(','),found_count:foundCount});
+    st.textContent=`Found ${foundCount} item(s).${msg} Uncheck any you want to keep.`+(deep?'':' Missed something? Press “Look harder”.')+(on.includes('face')?' [Face finder: '+faceEngine()+']':'');
   }catch(err){
     st.textContent='Scan failed. Check your connection and try again. You can still draw areas by hand.';
   }
@@ -506,6 +510,7 @@ if(sb){sb.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh()}else acct(
 
 // pricing buttons: open a secure Polar checkout for the signed-in user
 document.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=async()=>{
+  ga('checkout_attempt',{plan:btn.dataset.buy,signed_in:!!user});
   if(!sb){alert('Payments are not set up yet.');return}
   if(!user){openAuth('up');return}
   const old=btn.textContent;btn.disabled=true;btn.textContent='Opening checkout…';
@@ -534,13 +539,14 @@ function exportImage(full){
   // exporting through a canvas also removes EXIF/GPS metadata
 }
 async function onDownload(full){
-  if(!full){exportImage(false);dst('Downloaded.');return}   // free quality: no account needed
-  if(!sb){exportImage(true);return}                          // accounts not configured yet
-  if(!user){dst('Sign in to download at full quality.');openAuth('in');return}
+  if(!full){ga('download_free');exportImage(false);dst('Downloaded.');return}   // free quality: no account needed
+  if(!sb){ga('download_full_click',{status:'no_auth_config'});exportImage(true);return}                          // accounts not configured yet
+  if(!user){ga('download_full_click',{status:'signed_out'});dst('Sign in to download at full quality.');openAuth('in');return}
   dst('Checking your account…');
   const r=await sb.rpc('export_full_image',{p_ref:uid()});
-  if(r.error){dst('Something went wrong. Please try again.');return}
-  if(!r.data){dst('You have no credits left. Buy credits or subscribe for full quality.');location.hash='pricing';return}
+  if(r.error){ga('download_full_click',{status:'error'});dst('Something went wrong. Please try again.');return}
+  if(!r.data){ga('download_full_click',{status:'no_credits'});dst('You have no credits left. Buy credits or subscribe for full quality.');location.hash='pricing';return}
+  ga('download_full_click',{status:'success'});ga('download_full_success');
   exportImage(true);dst('Downloaded.');refresh();
 }
 $('#dl').onclick=()=>onDownload(false);
@@ -550,3 +556,4 @@ $('#dlf').onclick=()=>onDownload(true);
 <script src="demo.js"></script>
 </body>
 </html>
+
