@@ -127,6 +127,7 @@ footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:
 <script src="textfind.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
 <script>
+const ga=(n,p)=>{try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}};
 const $=s=>document.querySelector(s),cv=$('#cv'),ctx=cv.getContext('2d'),tc=document.createElement('canvas'),tc2=document.createElement('canvas');
 const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
 let vLeft=0,curMove=null,reloading=false,vErr=false,regions=[],drag=null,K=1,fd=null,rec=false,busy=false,aud=null,user=null,scanned=false,emptyOk=false,curMR=null,dlUrl=null;
@@ -192,6 +193,7 @@ function openVideo(file){
   v.onloadedmetadata=()=>{if(v.duration===Infinity){v.currentTime=1e7;v.addEventListener('timeupdate',()=>{v.currentTime=0},{once:true})}};
   v.onloadeddata=()=>{if(reloading)return;cv.width=v.videoWidth;cv.height=v.videoHeight;regions=[];K=1;list();
     $('#drop').hidden=true;$('#editor').hidden=false;$('#st').textContent='';qualUI();
+    ga('video_uploaded',{duration_sec:Math.round(v.duration||0)});
     dst(v.duration>MAX_SECS?'This video is longer than 3 minutes. Trim it first, then try again.':'Free clips (up to 15 seconds) export at 480p. Full quality uses 3 credits per 30 seconds.');
     frame();tm()};
   v.onerror=()=>{if(busy){vErr=true;return}const c=v.error?v.error.code:0,m=c===4?'This browser cannot play this video format (often HEVC/H.265). Save or share it as a standard MP4 (H.264) and try again.':c===3?'This video file looks damaged or cut off. Try another copy of it.':'This video could not be opened here. Try Chrome or Safari, or save it as MP4 first.';
@@ -612,6 +614,7 @@ async function scanAll(){
     regions=regions.filter(r=>r.k==='area').concat(faceR,textR);
     scanned=true;emptyOk=false;
     const n=faceR.length+textR.length;
+    ga('video_scanned',{found_count:n,faces_count:faceR.length,duration_sec:Math.round(dur||0)});
     st.textContent=(n?'Found '+n+' item(s) ('+faceR.length+' face'+(faceR.length==1?'':'s')+'). Each is hidden only while it is on screen. Untick any you want to keep.':'Nothing found. Try ticking more types, or draw over the area yourself.')+(notes.length?' '+notes.join(' '):'')+(useFaces?' [Face finder: '+faceEngine()+'; '+ftracks.length+' candidates, '+faceR.length+' kept. Took '+Math.round((performance.now()-t00)/1000)+' s]':'');
     return true;
   }catch(e){st.textContent=(e&&e.message==='The video stopped responding.')?'The phone stopped decoding this video. Tap the scan button again. If it keeps happening, close other tabs and apps first.':'Scan failed. Check your connection and try again.';return false}
@@ -748,18 +751,18 @@ document.addEventListener('visibilitychange',()=>{
   if(!rec||!curMR)return;
   if(document.hidden){v.pause();try{curMR.pause()}catch(e){}}else{try{curMR.resume()}catch(e){}v.play().then(loop)}
 });
-$('#dl').addEventListener('click',()=>{dst('Saving… the file redacted.'+($('#dl').download.split('.').pop())+' goes to your Downloads folder (watch your notifications). You can tap again if nothing appears.')});
+$('#dl').addEventListener('click',()=>{ga('video_download_click');dst('Saving… the file redacted.'+($('#dl').download.split('.').pop())+' goes to your Downloads folder (watch your notifications). You can tap again if nothing appears.')});
 $('#go').onclick=async()=>{
   const dur=v.duration;
   if(!isFinite(dur)||dur<=0)return;
   if(dur>MAX_SECS){dst('This video is longer than 3 minutes. Trim it first, then try again.');return}
   const free=!$('#qfull').checked,len=expLen(),blocks=Math.max(1,Math.ceil(dur/30));
   if(!free){
-    if(!sb||!user){dst('Full quality needs an account and credits. Sign in or sign up, then press Create again.');openAuth('in');return}
+    if(!sb||!user){ga('video_export_attempt',{quality:'full',status:'signed_out'});dst('Full quality needs an account and credits. Sign in or sign up, then press Create again.');openAuth('in');return}
     await acct();
     if(vLeft<blocks){
       const b=await sb.rpc('my_balance');
-      if((b.data||0)<blocks*3){dst('This clip needs '+blocks*3+' credits'+(vLeft?' (your monthly video time has '+vLeft*30+' seconds left)':'')+'. Buy credits on the pricing page.');$('#dst').insertAdjacentHTML('beforeend',' <a href="index.html#pricing">Open pricing</a>');return}
+      if((b.data||0)<blocks*3){ga('video_export_attempt',{quality:'full',status:'no_credits'});dst('This clip needs '+blocks*3+' credits'+(vLeft?' (your monthly video time has '+vLeft*30+' seconds left)':'')+'. Buy credits on the pricing page.');$('#dst').insertAdjacentHTML('beforeend',' <a href="index.html#pricing">Open pricing</a>');return}
     }
   }
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){dst('This browser cannot export video. Try Chrome, Edge or a recent Safari.');return}
@@ -770,6 +773,7 @@ $('#go').onclick=async()=>{
   }
   const on=actives();
   if(!regions.some(r=>r.on&&on[r.k])&&!emptyOk){emptyOk=true;dst('Nothing is set to be hidden. Draw over an area or tick a type, or click Create again to export the video unchanged.');return}
+  ga('video_export_attempt',{quality:free?'free':'full',status:'started'});
   setBusy(true);$('#pg').hidden=false;$('#pg').value=0;$('#dl').hidden=true;
   dst('Creating your video. Keep this tab open and in front: it runs at the speed of the video.');
   let mr=null;
@@ -805,6 +809,7 @@ $('#go').onclick=async()=>{
     }
     if(dlUrl)URL.revokeObjectURL(dlUrl);dlUrl=URL.createObjectURL(blob);
     const name='redacted.'+(isMp4?'mp4':'webm'),l=$('#dl');l.href=dlUrl;l.download=name;l.hidden=false;l.textContent='Save video ('+fmt(secs||len)+')';try{l.scrollIntoView({block:'center'})}catch(e){}
+    ga('video_export_success',{quality:free?'free':'full',duration_sec:Math.round(secs||len)});
     dst('Your video is ready ('+fmt(secs||len)+'). Tap “Save video” below to download it.');acct();
   }catch(e){dst('Something went wrong while creating the video, so no credits were used. Please try again.')}
   finally{
