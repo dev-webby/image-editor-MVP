@@ -24,7 +24,7 @@
 body{margin:0;background:#fff;color:var(--tx);font:16px/1.6 system-ui,sans-serif}
 a{color:inherit}
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
-.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{font:800 1.1rem Georgia,serif;text-decoration:none;margin-right:auto}
 main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 .hero{padding:40px 0 24px;text-align:center}
@@ -46,8 +46,8 @@ button.main{background:var(--tx);color:#fff}button:disabled{opacity:.5}
 .chip canvas{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .chip button{font:inherit;font-size:.75rem;padding:2px 8px;border:1px solid var(--bd);border-radius:99px;background:#fff;cursor:pointer}
 .chip.hit{background:var(--hl);border-color:var(--tx)}
-.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
-.tabs a{padding:10px 18px;border:1px solid var(--tx);border-radius:99px;text-decoration:none;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.tabs a{padding:9px 16px;border:1px solid var(--tx);border-radius:99px;text-decoration:none;font-weight:600;font-size:.95rem}
 .tabs a.on{background:var(--tx);color:#fff}
 .new{background:var(--hl);color:#12181b;border-radius:99px;font-size:.7rem;padding:1px 7px;margin-left:6px;vertical-align:middle}
 input[type=email],input[type=password],input#pw{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;width:100%}
@@ -60,7 +60,7 @@ footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:
 </head><body>
 <header class="top"><div class="bar">
  <a class="brand" href="index.html">Privacy Cleaner</a>
- <nav style="margin-left:auto;display:flex;gap:14px;align-items:center"><a href="index.html">Images</a><a href="index.html#pricing">Pricing</a></nav>
+ <nav style="margin-left:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="index.html">Images</a><a href="image-to-pdf.html">Image→PDF</a><a href="merge-pdf.html">Merge PDF</a><a href="pdf-to-image.html">PDF→Image</a><a href="compress-pdf.html">Compress</a><a href="index.html#pricing">Pricing</a></nav>
  <div id="auth" style="display:flex;gap:8px;align-items:center">
   <span id="out"><button id="bin">Sign in</button> <button class="main" id="bup">Sign up</button></span>
   <span id="inn" hidden><strong id="bal"></strong> <button id="so">Log out</button></span>
@@ -81,7 +81,14 @@ footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:
  <p class="lead">Faces, emails, card and phone numbers are found automatically and hidden only while they are on screen.</p>
  <p class="trust">Runs in your browser. Your video is never uploaded.</p>
 </section>
-<div class="tabs"><a href="index.html">Images</a><a class="on" href="video.html">Video <span class="new">New</span></a></div>
+<div class="tabs">
+ <a href="index.html">Images</a>
+ <a class="on" href="video.html">Video</a>
+ <a href="image-to-pdf.html">Image→PDF</a>
+ <a href="merge-pdf.html">Merge PDF</a>
+ <a href="pdf-to-image.html">PDF→Image</a>
+ <a href="compress-pdf.html">Compress PDF</a>
+</div>
 <label id="drop" for="file">Choose a video<small>MP4, MOV or WebM from your phone or computer. Free for clips up to 15 seconds. No account needed.</small></label>
 <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp" hidden>
 <section id="vdemo"><div class="demo" data-kind="phone" data-video="1"></div></section>
