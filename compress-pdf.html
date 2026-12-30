@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://screenshotprivacycleaner.com/compress-pdf.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Compress PDF file size right in your browser with zero server uploads. Choose light, balanced, or strong compression and wipe hidden metadata.">
+<meta property="og:title" content="Compress PDF — Free &amp; Private | Privacy Cleaner">
+<meta property="og:description" content="Compress PDF file size right in your browser with zero server uploads. Choose light, balanced, or strong compression and wipe hidden metadata.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://screenshotprivacycleaner.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Privacy Cleaner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://screenshotprivacycleaner.com/og-image.png">
+<title>Compress PDF — Free &amp; Private | Privacy Cleaner</title>
+<style>
+:root{--tx:#12181b;--mu:#5d6a70;--bd:#e3e7e5;--soft:#f5f7f6;--hl:#ffd400}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--tx);font:16px/1.6 system-ui,sans-serif}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
+.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font:800 1.1rem Georgia,serif;text-decoration:none;margin-right:auto}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.hero{padding:36px 0 20px;text-align:center}
+h1{font:800 clamp(1.8rem,5vw,2.5rem)/1.15 Georgia,serif;margin:0 0 10px}
+.lead{font-size:1.08rem;margin:0 auto 8px;max-width:36em}
+.trust,#st{color:var(--mu);margin:0 0 8px}
+.card{border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:12px}
+#drop{display:block;text-align:center;padding:44px 16px;border:2px dashed var(--tx);border-radius:12px;cursor:pointer;font-weight:600;background:var(--soft)}
+#drop small{display:block;font-weight:400;color:var(--mu);margin-top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.tabs a{padding:9px 16px;border:1px solid var(--tx);border-radius:99px;text-decoration:none;font-weight:600;font-size:.95rem}
+.tabs a.on{background:var(--tx);color:#fff}
+.new{background:var(--hl);color:#12181b;border-radius:99px;font-size:.68rem;padding:1px 6px;margin-left:5px;vertical-align:middle}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,.seg label{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--tx);background:#fff;color:var(--tx);cursor:pointer}
+button.main{background:var(--tx);color:#fff}button:disabled{opacity:.5}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--tx);color:#fff}
+.res{background:#eef9f1;border:1px solid #8fd1a6;border-radius:10px;padding:12px 16px;margin-top:12px}
+footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:20px 16px}
+</style>
+<!-- Google tag (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JMN1ZP6BVK"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JMN1ZP6BVK");</script>
+</head><body>
+<header class="top"><div class="bar">
+ <a class="brand" href="index.html">Privacy Cleaner</a>
+ <nav style="margin-left:auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+  <a href="index.html">Images</a>
+  <a href="video.html">Video</a>
+  <a href="image-to-pdf.html">Image→PDF</a>
+  <a href="merge-pdf.html">Merge PDF</a>
+  <a href="pdf-to-image.html">PDF→Image</a>
+  <a href="compress-pdf.html"><strong>Compress</strong></a>
+ </nav>
+</div></header>
+<main>
+<section class="hero">
+ <h1>Compress PDF — Privately</h1>
+ <p class="lead">Reduce PDF file size right in your browser for faster email and uploads—while keeping text readable and wiping hidden metadata.</p>
+ <p class="trust">Runs 100% in your browser. Zero server uploads. No file-size caps.</p>
+</section>
+<div class="tabs">
+ <a href="index.html">Images</a>
+ <a href="video.html">Video</a>
+ <a href="image-to-pdf.html">Image→PDF</a>
+ <a href="merge-pdf.html">Merge PDF</a>
+ <a href="pdf-to-image.html">PDF→Image</a>
+ <a class="on" href="compress-pdf.html">Compress PDF <span class="new">New</span></a>
+</div>
+<label id="drop" for="file">Choose a PDF file or drop it here<small>Shrink large scanned PDFs locally. Nothing leaves your device.</small></label>
+<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+
+<section id="workspace" hidden>
+ <div class="card">
+  <p id="fname" style="margin:0 0 8px;font-weight:600"></p>
+  <div class="row seg"><span style="min-width:110px;font-weight:600">Compression</span>
+   <label><input type="radio" name="lvl" value="light">Light (sharper)</label>
+   <label><input type="radio" name="lvl" value="med" checked>Balanced</label>
+   <label><input type="radio" name="lvl" value="max">Strong (smallest)</label>
+  </div>
+  <div class="row seg"><span style="min-width:110px;font-weight:600">Metadata</span>
+   <label><input type="radio" name="md" value="wipe" checked>Wipe all metadata</label>
+   <label><input type="radio" name="md" value="keep">Keep basic title</label>
+  </div>
+  <p style="font-size:.85rem;color:#5d6a70;margin:8px 0 0">Note: Flattens pages to compressed images so hidden layers and metadata are removed too.</p>
+ </div>
+ <div class="row">
+  <button id="clear">New PDF</button>
+  <button class="main" id="go" style="margin-left:auto">Compress &amp; Download PDF</button>
+ </div>
+ <progress id="pg" max="1" value="0" hidden style="width:100%"></progress>
+ <p id="st" role="status"></p>
+ <div id="res" class="res" hidden></div>
+</section>
+</main>
+<footer>© Privacy Cleaner · <a href="guides.html">Guides</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const ga=(n,p)=>{try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}};
+const $=s=>document.querySelector(s),st=t=>{$('#st').textContent=t};
+const kb=b=>b>=1048576?(b/1048576).toFixed(2)+' MB':Math.round(b/1024)+' KB';
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let file=null;
+
+const drop=$('#drop'),fileInput=$('#file');
+fileInput.onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)pick(f)};
+$('#clear').onclick=()=>{file=null;$('#workspace').hidden=true;drop.hidden=false;$('#res').hidden=true;st('')};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background='#eaf0ee'}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background=''}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)pick(f)});
+
+function pick(f){
+  file=f;$('#fname').textContent=`${f.name} (${kb(f.size)})`;
+  drop.hidden=true;$('#workspace').hidden=false;$('#res').hidden=true;st('');
+}
+
+$('#go').onclick=async()=>{
+  if(!file)return;
+  const btn=$('#go'),pg=$('#pg');btn.disabled=true;pg.hidden=false;pg.value=0;$('#res').hidden=true;
+  const lvl=document.querySelector('[name=lvl]:checked').value;
+  const cfg=lvl==='light'?{sc:1.5,q:0.75}:lvl==='max'?{sc:1.0,q:0.48}:{sc:1.25,q:0.62};
+  try{
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const src=await pdfjsLib.getDocument({data:bytes}).promise;
+    const {PDFDocument}=window.PDFLib;
+    const out=await PDFDocument.create();
+    for(let p=1;p<=src.numPages;p++){
+      st(`Compressing page ${p} of ${src.numPages}…`);pg.value=p/src.numPages;
+      const page=await src.getPage(p);
+      const vp0=page.getViewport({scale:1});
+      const vp=page.getViewport({scale:cfg.sc});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
+      await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
+      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',cfg.q));
+      const img=await out.embedJpg(new Uint8Array(await blob.arrayBuffer()));
+      const np=out.addPage([vp0.width,vp0.height]);
+      np.drawImage(img,{x:0,y:0,width:vp0.width,height:vp0.height});
+    }
+    const wipe=document.querySelector('[name=md]:checked').value==='wipe';
+    if(wipe){out.setTitle('');out.setAuthor('');out.setSubject('');out.setKeywords([]);out.setProducer('');out.setCreator('')}
+    else out.setTitle('Compressed PDF');
+    const outBytes=await out.save();
+    const outBlob=new Blob([outBytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(outBlob);
+    const a=document.createElement('a');a.href=url;a.download=file.name.replace(/\.pdf$/i,'')+'-compressed.pdf';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    const saved=Math.max(0,Math.round((1-outBlob.size/file.size)*100));
+    ga('pdf_compressed',{level:lvl,saved_pct:saved,pages:src.numPages});
+    $('#res').hidden=false;
+    $('#res').innerHTML=`<strong>Done!</strong> Reduced from <strong>${kb(file.size)}</strong> to <strong>${kb(outBlob.size)}</strong> (${saved}% smaller).`;
+    st('Saved '+a.download);
+  }catch(e){st('Could not compress this PDF (it may be password-protected).')}
+  finally{btn.disabled=false;pg.hidden=true}
+};
+</script>
+</body></html>
