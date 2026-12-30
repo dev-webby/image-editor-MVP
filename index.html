@@ -27,9 +27,9 @@
 body{margin:0;background:#fff;color:var(--tx);font:16px/1.6 system-ui,sans-serif}
 a{color:inherit}
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
-.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px}
+.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .brand{font:800 1.1rem Georgia,serif;text-decoration:none;margin-right:auto}
-nav{display:flex;gap:16px}nav a{text-decoration:none;color:var(--mu)}
+nav{display:flex;gap:14px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--mu)}
 #auth,#auth span{display:flex;gap:8px;align-items:center}
 main{max-width:760px;margin:0 auto;padding:0 16px 48px}
 .hero{padding:40px 0 24px;text-align:center}
@@ -66,8 +66,8 @@ details p{margin:8px 0 0;color:var(--mu)}
 footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:20px 16px}
 dialog{border:1px solid var(--bd);border-radius:12px;padding:20px;max-width:360px;width:calc(100% - 32px)}
 dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
-.tabs{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
-.tabs a{padding:10px 18px;border:1px solid var(--tx);border-radius:99px;text-decoration:none;font-weight:600}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 16px}
+.tabs a{padding:9px 16px;border:1px solid var(--tx);border-radius:99px;text-decoration:none;font-weight:600;font-size:.95rem}
 .tabs a.on{background:var(--tx);color:#fff}
 .new{background:var(--hl);color:#12181b;border-radius:99px;font-size:.7rem;padding:1px 7px;margin-left:6px;vertical-align:middle}
 @media(max-width:560px){nav{display:none}}
@@ -82,7 +82,7 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 <body>
 <header class="top"><div class="bar">
  <a class="brand" href="#">Privacy Cleaner</a>
- <nav><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="video.html">Video <span class="new">New</span></a></nav>
+ <nav><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="video.html">Video</a><a href="image-to-pdf.html">Image→PDF</a><a href="merge-pdf.html">Merge PDF</a><a href="pdf-to-image.html">PDF→Image</a><a href="compress-pdf.html">Compress</a></nav>
  <div id="auth">
   <span id="out"><button id="bin">Sign in</button><button class="main" id="bup">Sign up</button></span>
   <span id="inn" hidden><strong id="bal"></strong><button id="so">Log out</button></span>
@@ -104,7 +104,14 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
  <p class="trust">Runs in your browser. Your image is never uploaded.</p>
 </section>
 <p id="paidmsg" class="card" hidden>Thank you! Your purchase is being processed. Your credits or plan will show at the top right in a few seconds.</p>
-<div class="tabs"><a class="on" href="index.html">Images</a><a href="video.html">Video <span class="new">New</span></a></div>
+<div class="tabs">
+ <a class="on" href="index.html">Images</a>
+ <a href="video.html">Video</a>
+ <a href="image-to-pdf.html">Image→PDF</a>
+ <a href="merge-pdf.html">Merge PDF</a>
+ <a href="pdf-to-image.html">PDF→Image</a>
+ <a href="compress-pdf.html">Compress PDF</a>
+</div>
 <label id="drop" for="file">Choose a screenshot, drop it here, or paste it<small>PNG, JPG or WebP. No account needed.</small></label>
 <input id="file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif" hidden>
 <div class="demo" data-kind="account" id="homedemo"></div>
@@ -556,4 +563,3 @@ $('#dlf').onclick=()=>onDownload(true);
 <script src="demo.js"></script>
 </body>
 </html>
-
