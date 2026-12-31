@@ -93,6 +93,9 @@ footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:
  <a class="dlink" href="index.html"><span class="dico" style="background:#12181b">I</span>Redact Images &amp; Screenshots</a>
  <a class="dlink on" href="video.html"><span class="dico" style="background:#2d5a4c">V</span>Redact Video Clips</a>
 
+ <div class="drawer-cat">Image Tools</div>
+ <a class="dlink" href="remove-background.html"><span class="dico" style="background:#7048e8">✂</span>Remove Background</a>
+
  <div class="drawer-cat">PDF Tools</div>
  <a class="dlink" href="image-to-pdf.html"><span class="dico" style="background:#d9480f">→</span>Image to PDF</a>
  <a class="dlink" href="merge-pdf.html"><span class="dico" style="background:#1971c2">M</span>Merge PDF</a>
@@ -241,7 +244,6 @@ function openVideo(file){
     if($('#editor').hidden){$('#drop').hidden=false;$('#drop small').textContent=m}else dst(m)};
 }
 
-// ---- drawing ----
 const PADT=.25;
 function boxAt(r,t){
   const k=r.kf;
@@ -260,7 +262,7 @@ function fx(b){
   if(w<2||h<2)return;
   if(mode()==='bar'){ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);return}
   const s=Math.max(W,H)/400;
-  if(mode()==='blur'){          // down/up scaling: works in every browser (ctx.filter does not in Safari)
+  if(mode()==='blur'){
     const f=Math.max(3,str()*s*.8),c1=tc.getContext('2d'),c2=tc2.getContext('2d');
     tc.width=Math.max(2,Math.ceil(w/f));tc.height=Math.max(2,Math.ceil(h/f));
     tc2.width=Math.max(2,Math.ceil(tc.width/2));tc2.height=Math.max(2,Math.ceil(tc.height/2));
@@ -340,7 +342,6 @@ function list(){
 }
 const setBusy=b=>{busy=b;['scan','go','play','new','clear'].forEach(i=>$('#'+i).disabled=b)};
 
-// ---- face detection (tiles + several sizes, so small and far-away faces are found) ----
 async function initFaces(){
   const mp=(async()=>{if(fd)return true;
     const M='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',{FaceDetector,FilesetResolver}=await import(M+'/vision_bundle.mjs');
@@ -355,8 +356,6 @@ const iou=(a,b)=>{const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min
 const contain=(a,b)=>{const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
   return w>0&&h>0?w*h/Math.min(a.w*a.h,b.w*b.h):0};
 const mpDet=()=>fd;
-// ---- face finding: SSD-MobileNet (face-api) for recall, MediaPipe BlazeFace as a second opinion.
-// A face is kept only when it is confident or seen more than once, so objects and textures are not boxed.
 let ssd=null,ssdTried=false,ssdErr='';
 async function loadSSD(){
   if(ssd)return true;if(ssdTried)return false;ssdTried=true;
@@ -389,26 +388,26 @@ function faceCluster(dets,W,H,loose){
     let sw=0,x=0,y=0,w=0,h=0;for(const d of c.m){sw+=d.score;x+=d.x*d.score;y+=d.y*d.score;w+=d.w*d.score;h+=d.h*d.score}
     const b={x:x/sw,y:y/sw,w:w/sw,h:h/sw,score:c.top.score,n:c.m.length},ar=b.w/b.h;
     if(ar<.55||ar>1.8||b.w<minS||b.h<minS||b.w*b.h>.7*W*H||(b.w*b.h>.4*W*H&&b.score<.8))continue;
-    if(ssd&&mpDet()&&b.w*b.h>.05*W*H&&b.score<.92&&!(c.m.some(d=>d.s)&&c.m.some(d=>!d.s)))continue;   // a big face must be agreed by both detectors
+    if(ssd&&mpDet()&&b.w*b.h>.05*W*H&&b.score<.92&&!(c.m.some(d=>d.s)&&c.m.some(d=>!d.s)))continue;
     if(loose){if(c.m.some(d=>d.s)?b.score>=(loose===2?.25:.35):b.score>=(loose===2?.4:.55))out.push(b)}
     else if(b.score>=hi||(c.m.length>=2&&b.score>=lo))out.push(b);
   }
   return out;
 }
 const _tile=document.createElement('canvas');
-async function runFaces(src,deep,hints,loose,only,edge,fast){      // src: canvas holding the picture
+async function runFaces(src,deep,hints,loose,only,edge,fast){
   const W=src.width,H=src.height,dets=[],mp=mpDet(),wins=faceWins(W,H,deep,hints,only);
   const em=edge?Math.round(Math.min(W,H)*.2):0;
   if(edge)wins.push([-em,-em,W+2*em,H+2*em,'p']);
   for(const[x,y,w,h,kind]of wins){
     let s=src,ox=0,oy=0;
-    if(kind==='p'){          // frame with a border around it, so a face cut off by the edge still looks like a face
+    if(kind==='p'){
       _tile.width=w;_tile.height=h;const g=_tile.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,w,h);
       g.drawImage(src,0,0,W,1,em,0,W,em);g.drawImage(src,0,H-1,W,1,em,em+H,W,em);
       g.drawImage(src,0,0,1,H,0,em,em,H);g.drawImage(src,W-1,0,1,H,em+W,em,em,H);
       g.drawImage(src,em,em);s=_tile;ox=-em;oy=-em;
     } else if(w<W||h<H){_tile.width=w;_tile.height=h;_tile.getContext('2d').drawImage(src,x,y,w,h,0,0,w,h);s=_tile;ox=x;oy=y}
-    const cut=kind==='t'||kind==='h'?(d=>{const r=3;return(d.x<r&&x>0)||(d.y<r&&y>0)||(d.x+d.w>w-r&&x+w<W)||(d.y+d.h>h-r&&y+h<H)}):()=>false;   // a face sliced by the edge of a crop is not a real find
+    const cut=kind==='t'||kind==='h'?(d=>{const r=3;return(d.x<r&&x>0)||(d.y<r&&y>0)||(d.x+d.w>w-r&&x+w<W)||(d.y+d.h>h-r&&y+h<H)}):()=>false;
     if(ssd&&!fast){try{for(const d of await ssd.detectAllFaces(s,new ssd.SsdMobilenetv1Options({minConfidence:loose===2?.2:loose?.35:.5,maxResults:40})))
       {const o={x:d.box.x,y:d.box.y,w:d.box.width,h:d.box.height};if(!cut(o))dets.push({x:o.x+ox,y:o.y+oy,w:o.w,h:o.h,score:d.score,s:1})}}catch(e){}}
     if(mp&&(!ssd||fast||kind!=='t')){try{for(const d of mp.detect(s).detections){const b=d.boundingBox;
@@ -419,7 +418,6 @@ async function runFaces(src,deep,hints,loose,only,edge,fast){      // src: canva
   return out.filter(b=>b.w>4&&b.h>4);
 }
 
-// Links detections from sample to sample so each person becomes one "Face" with a path through the video
 let MAXGAP=4;
 function addSample(tracks,t,boxes,k1){
   const open=tracks.filter(q=>t-q.lastT<=MAXGAP),cand=[];
@@ -435,7 +433,6 @@ function addSample(tracks,t,boxes,k1){
   boxes.forEach((b,bi)=>{if(ub.has(bi))return;const q={kf:[{t,x:b.x/k1,y:b.y/k1,w:b.w/k1,h:b.h/k1}],lastT:t,n:1,best:b.score,sum:b.score};thumb(q,b);tracks.push(q)});
 }
 
-// ---- cheap follow-up between detections: finds the saved picture of a face again in the next frame ----
 const TG={c:document.createElement('canvas')};
 function grabGray(sc){
   const W=v.videoWidth,H=v.videoHeight,s=sc||Math.min(1,480/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s),c=sc?(TG.c2||(TG.c2=document.createElement('canvas'))):TG.c,K=sc?'x2':'x';
@@ -465,16 +462,15 @@ function findTpl(G,T,cx,cy,r){
   return{x:bx,y:by,s:best};
 }
 
-// follow a piece of text through the saved frames (the camera may be moving) until it stops matching
 function followBox(frames,i0,i1,step,box,T){
   const out=[];let cur={x:box.x,y:box.y},miss=0;
   for(let i=i0;i!==i1;i+=step){
-    if(step>0?(i!==i0&&frames[i].cut):(i+1<frames.length&&frames[i+1].cut))break;   // the picture changed completely: stop
+    if(step>0?(i!==i0&&frames[i].cut):(i+1<frames.length&&frames[i+1].cut))break;
     const G=frames[i].G,px=Math.round(cur.x*G.s),py=Math.round(cur.y*G.s);let s=-1;
     if(px>=0&&py>=0&&px+T.w<=G.w&&py+T.h<=G.h){
       let m={x:px,y:py,s:nccAt(G,T,px,py)};
       if(m.s<.92)m=findTpl(G,T,px,py,Math.round(Math.max(8,G.w*.12)));
-      s=m.s;if(s>=.6){cur={x:m.x/G.s,y:m.y/G.s};if(s<.9&&s>=.7){const T2=cropTpl(G,m.x,m.y,T.w,T.h);if(T2)T=T2}}   // follow slow changes of size and light
+      s=m.s;if(s>=.6){cur={x:m.x/G.s,y:m.y/G.s};if(s<.9&&s>=.7){const T2=cropTpl(G,m.x,m.y,T.w,T.h);if(T2)T=T2}}
     }
     if(s>=.6)miss=0;else if(++miss>=2)break;
     out.push({t:frames[i].t,x:cur.x,y:cur.y,w:box.w,h:box.h,ok:s>=.6});
@@ -482,7 +478,6 @@ function followBox(frames,i0,i1,step,box,T){
   while(out.length&&!out[out.length-1].ok)out.pop();
   return out;
 }
-// ---- text helpers ----
 const luhn=s=>{let n=0;for(let i=s.length-1,d=0;i>=0;i--,d++){let x=+s[i];if(d%2){x*=2;if(x>9)x-=9}n+=x}return n%10===0};
 function okHit(k,txt){
   const dg=txt.replace(/\D/g,'');
@@ -494,15 +489,13 @@ function okHit(k,txt){
 }
 function invert(c,x){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){p[i]=255-p[i];p[i+1]=255-p[i+1];p[i+2]=255-p[i+2]}x.putImageData(d,0,0)}
 
-// ---- scan the whole clip ----
 const seekTo=t=>Math.abs(v.currentTime-t)<.005?Promise.resolve():new Promise(res=>{
   let done=false;const f=()=>{if(!done){done=true;res()}};v.addEventListener('seeked',f,{once:true});setTimeout(f,4000);v.currentTime=t}).then(()=>new Promise(r=>requestAnimationFrame(()=>r())));
-async function recover(t){           // phones sometimes drop the video decoder; reload the same file and carry on
+async function recover(t){
   const u=v.src;reloading=true;vErr=false;v.pause();v.removeAttribute('src');v.load();v.src=u;
   await new Promise(r=>{let d=false;const f=()=>{if(!d){d=true;r()}};v.addEventListener('loadeddata',f,{once:true});setTimeout(f,8000)});
   vErr=false;reloading=false;await seekTo(Math.min(t,Math.max(0,(v.duration||t)-.05)));
 }
-// Moves the picture forward to time t by playing (fast and gentle on phones), instead of jumping around with seeks
 async function advanceTo(t,tries=0){
   try{
     if(vErr||v.error)throw new Error('decoder');
@@ -535,7 +528,7 @@ async function scanAll(){
     if(useText&&texts.length){st.textContent='Loading the text reader…';try{worker=await Tesseract.createWorker('eng')}catch(e){useText=wantQR;notes.push('The text reader could not load, so text was not scanned.')}}
     if(!useFaces&&!useText){st.textContent=notes.join(' ');ok=false;return false}
     const k1=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));fc.width=Math.round(v.videoWidth*k1);fc.height=Math.round(v.videoHeight*k1);
-    const k0=Math.min(2.5,1600/Math.max(v.videoWidth,v.videoHeight));   // size the text reader sees (small videos are enlarged)
+    const k0=Math.min(2.5,1600/Math.max(v.videoWidth,v.videoHeight));
     const SW=160,SH=Math.max(8,Math.round(SW*v.videoHeight/v.videoWidth));
     const sm=document.createElement('canvas');sm.width=SW;sm.height=SH;const sx=sm.getContext('2d',{willReadFrequently:true});
     const times=[];for(let t=0;t<dur-.05;t+=fstep)times.push(t);if(!times.length)times.push(0);
@@ -559,7 +552,6 @@ async function scanAll(){
       return keep};
     const runOcr=(oc,sparse)=>{const p=chain.then(async()=>{let hits=[];
       if(worker&&texts.length){const a=await recog(oc,3);let b=[],c=[];if(sparse){try{b=await recog(oc,11)}catch(e){}}
-        // big print (cards held to the camera) reads far better when shrunk to about half size
         try{const hs=document.createElement('canvas');hs.width=Math.round(oc.width/2);hs.height=Math.round(oc.height/2);const hx=hs.getContext('2d');hx.imageSmoothingQuality='high';hx.drawImage(oc,0,0,hs.width,hs.height);
           c=(await recog(hs,11)).map(w=>({...w,x0:w.x0*2,y0:w.y0*2,x1:w.x1*2,y1:w.y1*2}))}catch(e){}
         hits=hitsOf([a,b,c])}
@@ -571,7 +563,6 @@ async function scanAll(){
       st.textContent='Scanning the video… '+Math.round(i/times.length*100)+'%'+(eta?' · about '+(eta>90?Math.round(eta/60)+' min':eta+' s')+' left':'');
       await advanceTo(tg);const t=v.currentTime;
       if(useFaces){
-        // 1) follow the faces we already know, using the picture saved from the last detection
         const G=grabGray();let cut=false,md=0;
         if(prevG&&prevG.w===G.w&&prevG.h===G.h){let d=0,c=0;for(let j=0;j<G.g.length;j+=7,c++)d+=Math.abs(G.g[j]-prevG.g[j]);md=d/c;cut=md>38}
         prevG=G;
@@ -585,8 +576,6 @@ async function scanAll(){
           if(m.s>=.62){q.lost=0;if(l.t===t)q.kf.pop();q.kf.push({t,x:m.x/G.s,y:m.y/G.s,w:q.tpl.w/G.s,h:q.tpl.h/G.s});if(m.s>=.7){const T2=cropTpl(G,m.x,m.y,q.tpl.w,q.tpl.h);if(T2)q.tpl=T2}}
           else if(++q.lost>=5)q.dead=true;
         }
-        // 2) every couple of seconds (and at a cut), look properly with the detectors
-        // a busy picture, or a face we just lost, gets a quick full look every step; a calm one only every couple of seconds
         const busy=md>5||ftracks.some(q=>!q.dead&&q.tpl&&q.lost>0&&t-q.lastT<6);
         if(cut||lastKey<0||t-lastKey>=(busy?.3:KEYGAP)-.01){
           lastKey=t;fcx.drawImage(v,0,0,fc.width,fc.height);
@@ -598,12 +587,11 @@ async function scanAll(){
         }
       }
       if(useText){
-        // Read the text when the picture has settled after a change, and whenever it has kept moving for a while.
         sx.drawImage(v,0,0,SW,SH);const px=sx.getImageData(0,0,SW,SH).data,sig=new Uint8Array(SW*SH);let mean=0;
         for(let j=0,q=0;j<px.length;j+=4,q++){const g=(px[j]*.3+px[j+1]*.59+px[j+2]*.11)|0;sig[q]=g;mean+=g}mean/=sig.length;
         const diff=(a,b)=>{let c=0;for(let j=0;j<a.length;j++)if(Math.abs(a[j]-b[j])>20)c++;return c/a.length};
         const dPrev=lastSig?diff(sig,lastSig):1,dOcr=ocrSig?diff(sig,ocrSig):1;
-        if(curJob&&dOcr<=EPS)curJob.tB=t+fstep/2;           // same picture as the last reading: it still applies
+        if(curJob&&dOcr<=EPS)curJob.tB=t+fstep/2;
         else if(!curJob||dPrev<=EPS||t-lastOcrT>=maxWait){
           if(jobs.length>=3)await jobs[jobs.length-3].p;
           const oc=document.createElement('canvas');oc.width=Math.round(v.videoWidth*k0);oc.height=Math.round(v.videoHeight*k0);
@@ -634,7 +622,6 @@ async function scanAll(){
             const fwd=followBox(frames,ic,frames.length,1,h,T),back=followBox(frames,ic-1,-1,-1,h,T).reverse();
             const tr=back.concat(fwd).sort((a,b)=>a.t-b.t).filter((p,i,a)=>!i||p.t-a[i-1].t>.01);
             if(tr.length){kf=tr;
-              // the reading itself covers its own moment even if the match is weak there
               if(kf[0].t>ta)kf.unshift({t:ta,...stat[0]});if(kf[kf.length-1].t<tb)kf.push({t:tb,...stat[1]})}
           }
         }
@@ -642,7 +629,6 @@ async function scanAll(){
       }
       await sleep(0);
     }
-    // faces -> regions
     const smooth=kf=>kf.map((b,i)=>{const n=[kf[Math.max(0,i-1)],b,kf[Math.min(kf.length-1,i+1)]],m=k=>(n[0][k]+n[1][k]+n[2][k])/3;return{t:b.t,x:m('x'),y:m('y'),w:m('w'),h:m('h')}});
     const kept=ftracks.filter(q=>q.best>=.7||(q.n>=3&&q.sum/q.n>=.5)||(q.n>=2&&q.best>=.6));
     const faceR=kept.sort((a,b)=>a.kf[0].t-b.kf[0].t).map((q,i)=>{
@@ -667,8 +653,6 @@ async function scanAll(){
 $('#scan').onclick=()=>{scanAll()};
 
 /*REMUX_START*/
-// Turns the fragmented MP4 that Chrome's MediaRecorder writes (broken header duration) into a standard MP4.
-// Returns {bytes, duration} (seconds), or null when the input is not a fragmented MP4.
 function fmp4ToMp4(src){
   const dv=new DataView(src.buffer,src.byteOffset,src.byteLength);
   const u32=o=>dv.getUint32(o),i32=o=>dv.getInt32(o),u64=o=>dv.getUint32(o)*4294967296+dv.getUint32(o+4);
@@ -736,7 +720,6 @@ function fmp4ToMp4(src){
   }
   for(const tk of tracks){if(!tk.s.dur.length)throw new Error('track without samples');
     tk.pre=[0];for(const d of tk.s.dur)tk.pre.push(tk.pre[tk.pre.length-1]+d);}
-  // split into ~1 second chunks and interleave audio and video by time
   const chunks=[];
   for(const r of runs){const tk=r.tk,end=r.i0+r.n;let i=r.i0,off=r.off;
     while(i<end){let j=i,len=0,acc=0;while(j<end&&(j===i||acc<tk.ts)){acc+=tk.s.dur[j];len+=tk.s.size[j];j++}
@@ -786,8 +769,6 @@ function fmp4ToMp4(src){
 }
 /*REMUX_END*/
 
-
-// ---- export: plays the clip once, redrawing every frame, and records the result ----
 document.addEventListener('visibilitychange',()=>{
   if(!rec||!curMR)return;
   if(document.hidden){v.pause();try{curMR.pause()}catch(e){}}else{try{curMR.resume()}catch(e){}v.play().then(loop)}
@@ -807,7 +788,6 @@ $('#go').onclick=async()=>{
     }
   }
   if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){dst('This browser cannot export video. Try Chrome, Edge or a recent Safari.');return}
-  // find everything first, so the exported video is never missing a face or email
   if(!scanned&&[...document.querySelectorAll('.cat:checked')].length){
     dst('Looking for private details first…');
     if(!await scanAll()){dst('The scan did not finish, so nothing was exported and no credits were used.');return}
