@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://screenshotprivacycleaner.com/remove-background.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-48.png" sizes="48x48" type="image/png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="description" content="Remove image backgrounds automatically in your browser for free. Make transparent PNGs or swap backgrounds. Private — your photos are never uploaded.">
+<meta property="og:title" content="Remove Background from Image Free | Privacy Cleaner">
+<meta property="og:description" content="Remove image backgrounds automatically in your browser. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://screenshotprivacycleaner.com/og-image.png">
+<title>Remove Background from Image Free | Privacy Cleaner</title>
+<style>
+:root{--tx:#12181b;--mu:#5d6a70;--bd:#e3e7e5;--soft:#f5f7f6;--hl:#ffd400}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--tx);font:16px/1.6 system-ui,sans-serif}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
+.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:800 1.1rem Georgia,serif;text-decoration:none;margin-right:auto}
+nav{display:flex;gap:14px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--mu)}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+.hero{padding:36px 0 20px;text-align:center}
+h1{font:800 clamp(1.8rem,5vw,2.5rem)/1.15 Georgia,serif;margin:0 0 10px}
+.lead{font-size:1.05rem;margin:0 auto 6px;max-width:34em}
+.trust{color:var(--mu);margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+#drop{display:block;text-align:center;padding:44px 16px;border:2px dashed var(--tx);border-radius:12px;cursor:pointer;font-weight:600;background:var(--soft)}
+#drop.over{background:var(--hl)}
+#drop small{display:block;font-weight:400;color:var(--mu);margin-top:6px}
+#stage{background:repeating-conic-gradient(#e5e8e6 0 25%,#fff 0 50%) 0/18px 18px;text-align:center;overflow:hidden;padding:8px}
+canvas{max-width:100%;max-height:62vh;vertical-align:top;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button,.seg label{font:inherit;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--tx);background:#fff;color:var(--tx);cursor:pointer}
+button.main{background:var(--tx);color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--tx);color:#fff}
+.swatch{width:34px;height:34px;border-radius:8px;border:2px solid var(--bd);cursor:pointer;padding:0}
+.swatch.on{border-color:var(--tx);box-shadow:0 0 0 2px var(--hl)}
+#st{color:var(--mu);min-height:1.5em;margin:6px 0}
+progress{width:100%;height:10px;border-radius:99px;accent-color:var(--tx)}
+footer{border-top:1px solid var(--bd);text-align:center;color:var(--mu);padding:20px 16px}
+/* Hamburger button & left slide-out drawer */
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:var(--tx);font-size:1.5rem;line-height:1;cursor:pointer;padding:0;border-radius:8px}
+.menu-btn:hover{background:var(--soft)}
+.drawer-bg{position:fixed;inset:0;background:rgba(18,24,27,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:85vw;background:#fff;z-index:50;transform:translateX(-100%);transition:transform .22s ease;padding:18px 16px 28px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.12)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.drawer-close{border:0;background:transparent;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--tx);padding:4px 8px}
+.drawer-cat{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase;margin:18px 0 8px}
+.drawer a.dlink{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:8px;text-decoration:none;color:var(--tx);font-weight:600;font-size:.96rem}
+.drawer a.dlink:hover,.drawer a.dlink.on{background:var(--soft)}
+.dico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;font-size:.9rem;font-weight:700;color:#fff;flex-shrink:0}
+@media(max-width:560px){nav{display:none}}
+</style>
+<!-- Google tag (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-JMN1ZP6BVK"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","G-JMN1ZP6BVK");</script>
+</head>
+<body>
+<header class="top"><div class="bar">
+ <button class="menu-btn" id="menuOpen" aria-label="Open tools menu" aria-expanded="false">☰</button>
+ <a class="brand" href="index.html">Privacy Cleaner</a>
+ <nav><a href="index.html">Images</a><a href="video.html">Video</a><a href="index.html#pricing">Pricing</a></nav>
+</div></header>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="All tools">
+ <div class="drawer-head">
+  <strong style="font:800 1.05rem Georgia,serif">All Tools</strong>
+  <button class="drawer-close" id="menuClose" aria-label="Close menu">×</button>
+ </div>
+ <div class="drawer-cat">Privacy</div>
+ <a class="dlink" href="index.html"><span class="dico" style="background:#12181b">I</span>Redact Images &amp; Screenshots</a>
+ <a class="dlink" href="video.html"><span class="dico" style="background:#2d5a4c">V</span>Redact Video Clips</a>
+
+ <div class="drawer-cat">Image Tools</div>
+ <a class="dlink on" href="remove-background.html"><span class="dico" style="background:#7048e8">✂</span>Remove Background</a>
+
+ <div class="drawer-cat">PDF Tools</div>
+ <a class="dlink" href="image-to-pdf.html"><span class="dico" style="background:#d9480f">→</span>Image to PDF</a>
+ <a class="dlink" href="merge-pdf.html"><span class="dico" style="background:#1971c2">M</span>Merge PDF</a>
+ <a class="dlink" href="pdf-to-image.html"><span class="dico" style="background:#f08c00">P</span>PDF to Image</a>
+ <a class="dlink" href="compress-pdf.html"><span class="dico" style="background:#2f9e44">C</span>Compress PDF</a>
+
+ <div class="drawer-cat">More</div>
+ <a class="dlink" href="guides.html">Guides</a>
+ <a class="dlink" href="about.html">About</a>
+</aside>
+
+<main>
+ <section class="hero">
+  <h1>Remove image background</h1>
+  <p class="lead">Upload a photo and erase the background automatically in seconds. Save as a transparent PNG or pick a new solid color.</p>
+  <p class="trust">Runs in your browser. Your photo is never uploaded.</p>
+ </section>
+
+ <label id="drop" for="file">Choose a photo, drop it here, or paste it<small>JPG, PNG or WebP. Best for portraits, products and logos.</small></label>
+ <input id="file" type="file" accept="image/*" hidden>
+
+ <section id="editor" hidden>
+  <div class="card" id="stage"><canvas id="cv"></canvas></div>
+
+  <div class="card">
+   <div class="row" style="justify-content:space-between">
+    <div class="row seg" role="radiogroup" aria-label="View mode">
+     <label><input type="radio" name="view" value="after" checked>Result</label>
+     <label><input type="radio" name="view" value="before">Original</label>
+    </div>
+    <button class="main" id="run">Remove background</button>
+   </div>
+   <div id="st" role="status">Ready. Tap “Remove background” to begin.</div>
+   <progress id="pg" max="100" value="0" hidden></progress>
+
+   <div id="bgOpts" hidden>
+    <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+    <div class="row">
+     <strong style="font-size:.9rem;margin-right:4px">Background:</strong>
+     <button class="swatch on" data-bg="transparent" title="Transparent" style="background:repeating-conic-gradient(#d8dcda 0 25%,#fff 0 50%) 0/10px 10px"></button>
+     <button class="swatch" data-bg="#ffffff" title="White" style="background:#ffffff"></button>
+     <button class="swatch" data-bg="#000000" title="Black" style="background:#000000"></button>
+     <button class="swatch" data-bg="#ffd400" title="Yellow" style="background:#ffd400"></button>
+     <button class="swatch" data-bg="#1971c2" title="Blue" style="background:#1971c2"></button>
+     <input type="color" id="pick" value="#f5f7f6" title="Custom color" style="width:36px;height:36px;border:1px solid var(--bd);border-radius:8px;padding:2px;cursor:pointer">
+    </div>
+   </div>
+  </div>
+
+  <div class="row">
+   <button id="new">New image</button>
+   <button class="main" id="dl" disabled>Download PNG</button>
+  </div>
+ </section>
+</main>
+
+<footer>© Privacy Cleaner · <a href="guides.html">Guides</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></footer>
+
+<script>
+(()=>{
+ const d=document.getElementById('drawer'),bg=document.getElementById('drawerBg'),
+       o=document.getElementById('menuOpen'),c=document.getElementById('menuClose');
+ if(!d||!bg||!o||!c)return;
+ const toggle=s=>{d.classList.toggle('open',s);bg.classList.toggle('open',s);o.setAttribute('aria-expanded',s)};
+ o.onclick=()=>toggle(true);
+ c.onclick=()=>toggle(false);
+ bg.onclick=()=>toggle(false);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+})();
+</script>
+
+<script type="module">
+const ga=(n,p)=>{try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}};
+const $=s=>document.querySelector(s), cv=$('#cv'), ctx=cv.getContext('2d');
+let origImg=null, origFile=null, cutImg=null, bgColor='transparent';
+
+function render(){
+ if(!origImg)return;
+ const mode=document.querySelector('[name=view]:checked').value;
+ cv.width=origImg.naturalWidth; cv.height=origImg.naturalHeight;
+ ctx.clearRect(0,0,cv.width,cv.height);
+ if(mode==='before'||!cutImg){
+  ctx.drawImage(origImg,0,0);
+  return;
+ }
+ if(bgColor!=='transparent'){
+  ctx.fillStyle=bgColor;
+  ctx.fillRect(0,0,cv.width,cv.height);
+ }
+ ctx.drawImage(cutImg,0,0,cv.width,cv.height);
+}
+
+function loadFile(f){
+ if(!f||!f.type.startsWith('image/'))return;
+ origFile=f; cutImg=null; bgColor='transparent';
+ $('#bgOpts').hidden=true; $('#dl').disabled=true;
+ $('#pg').hidden=true; $('#pg').value=0;
+ document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('on',s.dataset.bg==='transparent'));
+ const url=URL.createObjectURL(f), img=new Image();
+ img.onload=()=>{
+  URL.revokeObjectURL(url);
+  origImg=img;
+  $('#drop').hidden=true; $('#editor').hidden=false;
+  $('#st').textContent='Ready. Tap “Remove background” to begin.';
+  render();
+  ga('bg_remove_upload',{file_type:f.type||'unknown'});
+ };
+ img.src=url;
+}
+
+$('#file').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''};
+$('#new').onclick=()=>$('#file').click();
+document.onpaste=e=>{const f=e.clipboardData&&[...e.clipboardData.files][0];if(f)loadFile(f)};
+const dz=$('#drop');
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('over')};
+dz.ondragleave=()=>dz.classList.remove('over');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');loadFile(e.dataTransfer.files[0])};
+document.querySelectorAll('[name=view]').forEach(r=>r.onchange=render);
+
+document.querySelectorAll('.swatch').forEach(btn=>{
+ btn.onclick=()=>{
+  document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('on'));
+  btn.classList.add('on');
+  bgColor=btn.dataset.bg;
+  render();
+ };
+});
+$('#pick').oninput=e=>{
+ document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('on'));
+ bgColor=e.target.value;
+ render();
+};
+
+$('#run').onclick=async()=>{
+ if(!origFile)return;
+ const btn=$('#run'), st=$('#st'), pg=$('#pg');
+ btn.disabled=true; pg.hidden=false; pg.value=5;
+ st.textContent='Loading AI model (first time only, runs on your device)…';
+ ga('bg_remove_start');
+ try{
+  const mod=await import('https://esm.sh/@imgly/background-removal@1.5.5');
+  const removeBackground=mod.default||mod.removeBackground;
+  const blob=await removeBackground(origFile,{
+   progress:(key,current,total)=>{
+    if(total>0){
+     const pct=Math.min(99,Math.round((current/total)*100));
+     pg.value=pct;
+     st.textContent=key.includes('fetch')?`Downloading model… ${pct}%`:`Removing background… ${pct}%`;
+    }
+   }
+  });
+  const url=URL.createObjectURL(blob), img=new Image();
+  img.onload=()=>{
+   cutImg=img;
+   $('#bgOpts').hidden=false;
+   $('#dl').disabled=false;
+   pg.value=100; pg.hidden=true;
+   st.textContent='Done! Pick a background color or download your transparent PNG.';
+   document.querySelector('[name=view][value=after]').checked=true;
+   render();
+   ga('bg_remove_success');
+   btn.disabled=false;
+  };
+  img.src=url;
+ }catch(e){
+  console.error(e);
+  pg.hidden=true;
+  st.textContent='Could not remove background. Check your connection and try a smaller photo.';
+  ga('bg_remove_error');
+  btn.disabled=false;
+ }
+};
+
+$('#dl').onclick=()=>{
+ if(!cutImg)return;
+ render();
+ cv.toBlob(b=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download='no-background.png';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  ga('bg_remove_download',{bg_type:bgColor==='transparent'?'transparent':'solid'});
+ },'image/png');
+};
+</script>
+</body>
+</html>
+
