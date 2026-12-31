@@ -27,7 +27,7 @@
 body{margin:0;background:#fff;color:var(--tx);font:16px/1.6 system-ui,sans-serif}
 a{color:inherit}
 .top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--bd)}
-.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar{max-width:960px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .brand{font:800 1.1rem Georgia,serif;text-decoration:none;margin-right:auto}
 nav{display:flex;gap:14px;flex-wrap:wrap}nav a{text-decoration:none;color:var(--mu)}
 #auth,#auth span{display:flex;gap:8px;align-items:center}
@@ -70,8 +70,20 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 .tabs a{padding:9px 16px;border:1px solid var(--tx);border-radius:99px;text-decoration:none;font-weight:600;font-size:.95rem}
 .tabs a.on{background:var(--tx);color:#fff}
 .new{background:var(--hl);color:#12181b;border-radius:99px;font-size:.7rem;padding:1px 7px;margin-left:6px;vertical-align:middle}
+/* Hamburger button & left slide-out drawer */
+.menu-btn{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:var(--tx);font-size:1.5rem;line-height:1;cursor:pointer;padding:0;border-radius:8px}
+.menu-btn:hover{background:var(--soft)}
+.drawer-bg{position:fixed;inset:0;background:rgba(18,24,27,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer-bg.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:85vw;background:#fff;z-index:50;transform:translateX(-100%);transition:transform .22s ease;padding:18px 16px 28px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.12)}
+.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.drawer-close{border:0;background:transparent;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--tx);padding:4px 8px}
+.drawer-cat{font-size:.75rem;font-weight:700;letter-spacing:.08em;color:var(--mu);text-transform:uppercase;margin:18px 0 8px}
+.drawer a.dlink{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:8px;text-decoration:none;color:var(--tx);font-weight:600;font-size:.96rem}
+.drawer a.dlink:hover,.drawer a.dlink.on{background:var(--soft)}
+.dico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;font-size:.9rem;font-weight:700;color:#fff;flex-shrink:0}
 @media(max-width:560px){nav{display:none}}
-
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Screenshot Privacy Cleaner", "url": "https://screenshotprivacycleaner.com/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "description": "Free online tool that automatically finds and hides emails, phone numbers, card numbers, links and faces in screenshots, photos and videos. It runs in your browser, so files are not uploaded.", "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": "0", "highPrice": "6"}, "publisher": {"@type": "Organization", "name": "Dev Webby", "url": "https://screenshotprivacycleaner.com/", "email": "support@screenshotprivacycleaner.com"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is my image uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Detection and hiding run in your browser."}}, {"@type": "Question", "name": "Do I need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. You only need one for full-quality downloads."}}, {"@type": "Question", "name": "What can it find?", "acceptedAnswer": {"@type": "Answer", "text": "Emails, phone numbers, card numbers, links and faces. You can also draw over anything yourself."}}, {"@type": "Question", "name": "Who makes Screenshot Privacy Cleaner?", "acceptedAnswer": {"@type": "Answer", "text": "It is made by Dev Webby. Contact: support@screenshotprivacycleaner.com."}}]}</script>
@@ -81,13 +93,36 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 </head>
 <body>
 <header class="top"><div class="bar">
+ <button class="menu-btn" id="menuOpen" aria-label="Open tools menu" aria-expanded="false">☰</button>
  <a class="brand" href="#">Privacy Cleaner</a>
- <nav><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="video.html">Video</a><a href="image-to-pdf.html">Image→PDF</a><a href="merge-pdf.html">Merge PDF</a><a href="pdf-to-image.html">PDF→Image</a><a href="compress-pdf.html">Compress</a></nav>
+ <nav><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="video.html">Video</a></nav>
  <div id="auth">
   <span id="out"><button id="bin">Sign in</button><button class="main" id="bup">Sign up</button></span>
   <span id="inn" hidden><strong id="bal"></strong><button id="so">Log out</button></span>
  </div>
 </div></header>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="All tools">
+ <div class="drawer-head">
+  <strong style="font:800 1.05rem Georgia,serif">All Tools</strong>
+  <button class="drawer-close" id="menuClose" aria-label="Close menu">×</button>
+ </div>
+ <div class="drawer-cat">Privacy</div>
+ <a class="dlink on" href="index.html"><span class="dico" style="background:#12181b">I</span>Redact Images &amp; Screenshots</a>
+ <a class="dlink" href="video.html"><span class="dico" style="background:#2d5a4c">V</span>Redact Video Clips</a>
+
+ <div class="drawer-cat">PDF Tools</div>
+ <a class="dlink" href="image-to-pdf.html"><span class="dico" style="background:#d9480f">→</span>Image to PDF</a>
+ <a class="dlink" href="merge-pdf.html"><span class="dico" style="background:#1971c2">M</span>Merge PDF</a>
+ <a class="dlink" href="pdf-to-image.html"><span class="dico" style="background:#f08c00">P</span>PDF to Image</a>
+ <a class="dlink" href="compress-pdf.html"><span class="dico" style="background:#2f9e44">C</span>Compress PDF</a>
+
+ <div class="drawer-cat">More</div>
+ <a class="dlink" href="guides.html">Guides</a>
+ <a class="dlink" href="about.html">About</a>
+</aside>
+
 <dialog id="dlg">
  <h2 id="dt">Sign in</h2>
  <input id="em" type="email" placeholder="Email" autocomplete="email">
@@ -107,10 +142,6 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 <div class="tabs">
  <a class="on" href="index.html">Images</a>
  <a href="video.html">Video</a>
- <a href="image-to-pdf.html">Image→PDF</a>
- <a href="merge-pdf.html">Merge PDF</a>
- <a href="pdf-to-image.html">PDF→Image</a>
- <a href="compress-pdf.html">Compress PDF</a>
 </div>
 <label id="drop" for="file">Choose a screenshot, drop it here, or paste it<small>PNG, JPG or WebP. No account needed.</small></label>
 <input id="file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif,.heic,.heif" hidden>
@@ -558,6 +589,18 @@ async function onDownload(full){
 }
 $('#dl').onclick=()=>onDownload(false);
 $('#dlf').onclick=()=>onDownload(true);
+</script>
+<script>
+(()=>{
+ const d=document.getElementById('drawer'),bg=document.getElementById('drawerBg'),
+       o=document.getElementById('menuOpen'),c=document.getElementById('menuClose');
+ if(!d||!bg||!o||!c)return;
+ const toggle=s=>{d.classList.toggle('open',s);bg.classList.toggle('open',s);o.setAttribute('aria-expanded',s)};
+ o.onclick=()=>toggle(true);
+ c.onclick=()=>toggle(false);
+ bg.onclick=()=>toggle(false);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
+})();
 </script>
 <script src="handoff.js"></script>
 <script src="demo.js"></script>
