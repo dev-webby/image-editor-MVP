@@ -112,6 +112,9 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
  <a class="dlink on" href="index.html"><span class="dico" style="background:#12181b">I</span>Redact Images &amp; Screenshots</a>
  <a class="dlink" href="video.html"><span class="dico" style="background:#2d5a4c">V</span>Redact Video Clips</a>
 
+ <div class="drawer-cat">Image Tools</div>
+ <a class="dlink" href="remove-background.html"><span class="dico" style="background:#7048e8">✂</span>Remove Background</a>
+
  <div class="drawer-cat">PDF Tools</div>
  <a class="dlink" href="image-to-pdf.html"><span class="dico" style="background:#d9480f">→</span>Image to PDF</a>
  <a class="dlink" href="merge-pdf.html"><span class="dico" style="background:#1971c2">M</span>Merge PDF</a>
@@ -261,7 +264,7 @@ dialog h2{margin:0 0 8px}dialog input{margin:6px 0}
 const ga=(n,p)=>{try{if(typeof gtag==='function')gtag('event',n,p||{})}catch(e){}};
 const $=s=>document.querySelector(s), cv=$('#cv'), ctx=cv.getContext('2d');
 let img=null, regions=[], hist=[], drag=null;
-const FREE_MAX=1280, FREE_Q=.6;               // free plan: smaller, more compressed export
+const FREE_MAX=1280, FREE_Q=.6;
 const RX={email:/[\w.+-]+@[\w-]+\.[\w.-]+/g, phone:/\+?\d[\d\s().-]{7,}\d/g,
   card:/\b(?:\d[ -]?){13,19}\b/g, url:/(?:https?:\/\/|www\.)\S+/gi};
 const mode=()=>document.querySelector('[name=m]:checked').value;
@@ -269,7 +272,6 @@ const strength=()=>+$('#str').value;
 
 function fail(m){if(!$('#drop').hidden)$('#drop small').textContent=m;else dst(m)}
 const uid=()=>crypto.randomUUID?crypto.randomUUID():'r'+Date.now()+Math.random().toString(36).slice(2);
-// Identify the real file type from its first bytes (phones and some apps give no type or the wrong one)
 async function sniff(f){
   const b=new Uint8Array(await f.slice(0,32).arrayBuffer()),t=(o,n)=>String.fromCharCode(...b.slice(o,o+n));
   if(b[0]===255&&b[1]===216)return'image/jpeg';
@@ -303,7 +305,6 @@ async function load(f){
   try{
     const src=await decode(f),W=src.naturalWidth||src.width,H=src.naturalHeight||src.height;
     if(!W||!H)throw new Error('size');
-    // phones can make huge photos; browsers (iPhone especially) fail above ~16 million pixels, so scale down
     const k=Math.min(1,Math.sqrt(16e6/(W*H))),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));
     c.getContext('2d').drawImage(src,0,0,c.width,c.height);
@@ -330,7 +331,7 @@ function fx(r,s){
   const path=()=>{ctx.beginPath();if(q){ctx.moveTo(q[0][0],q[0][1]);for(let i=1;i<4;i++)ctx.lineTo(q[i][0],q[i][1]);ctx.closePath()}else ctx.rect(x,y,w,h)};
   if(mode()==='bar'){ctx.fillStyle='#000';path();ctx.fill();return}
   ctx.save();path();ctx.clip();
-  if(mode()==='blur'){                          // down/up scaling: works in Safari, which ignores ctx.filter
+  if(mode()==='blur'){
     const f=Math.max(3,strength()*s*.8),t1=document.createElement('canvas'),t2=document.createElement('canvas');
     t1.width=Math.max(2,Math.ceil(w/f));t1.height=Math.max(2,Math.ceil(h/f));t2.width=Math.max(2,Math.ceil(t1.width/2));t2.height=Math.max(2,Math.ceil(t1.height/2));
     t1.getContext('2d').drawImage(img,x,y,w,h,0,0,t1.width,t1.height);t2.getContext('2d').drawImage(t1,0,0,t2.width,t2.height);
@@ -374,7 +375,6 @@ cv.onpointerup=()=>{
   list();draw();
 };
 
-// OCR works poorly on dark screenshots, so invert them first
 function ocrSource(){
   const t=document.createElement('canvas');t.width=t.height=16;const tx=t.getContext('2d');
   tx.drawImage(img,0,0,16,16);const d=tx.getImageData(0,0,16,16).data;let sum=0;
@@ -394,8 +394,6 @@ const iou=(a,b)=>{const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min
 const contain=(a,b)=>{const w=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),h=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);
   return w>0&&h>0?w*h/Math.min(a.w*a.h,b.w*b.h):0};
 const mpDet=()=>faceDet;
-// ---- face finding: SSD-MobileNet (face-api) for recall, MediaPipe BlazeFace as a second opinion.
-// A face is kept only when it is confident or seen more than once, so objects and textures are not boxed.
 let ssd=null,ssdTried=false,ssdErr='';
 async function loadSSD(){
   if(ssd)return true;if(ssdTried)return false;ssdTried=true;
@@ -434,7 +432,7 @@ function faceCluster(dets,W,H,loose){
   return out;
 }
 const _tile=document.createElement('canvas');
-async function runFaces(src,deep,hints,loose,only){      // src: canvas holding the picture
+async function runFaces(src,deep,hints,loose,only){
   const W=src.width,H=src.height,dets=[],mp=mpDet();
   for(const[x,y,w,h,kind]of faceWins(W,H,deep,hints,only)){
     let s=src,ox=0,oy=0;
@@ -507,7 +505,6 @@ async function runScan(deep){
 $('#scan').onclick=()=>runScan(false);
 $('#deep').onclick=()=>runScan(true);
 
-// ---- Accounts and credits (settings live in config.js) ----
 const CFG=window.APP_CONFIG||{};
 const sb=(CFG.supabaseUrl||'').startsWith('https://')&&window.supabase?supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
 let user=null,authMode='in';
@@ -546,7 +543,6 @@ async function refresh(){
 }
 if(sb){sb.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh()}else acct();
 
-// pricing buttons: open a secure Polar checkout for the signed-in user
 document.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=async()=>{
   ga('checkout_attempt',{plan:btn.dataset.buy,signed_in:!!user});
   if(!sb){alert('Payments are not set up yet.');return}
@@ -563,7 +559,6 @@ if(sb&&/[?&]paid=1/.test(location.search)){
   history.replaceState(null,'',location.pathname);
 }
 
-// ---- Export ----
 function exportImage(full){
   draw(false);
   let c=cv,type='image/png',q;
@@ -574,11 +569,10 @@ function exportImage(full){
   }
   c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
     a.download='cleaned.'+(full?'png':'jpg');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)},type,q);
-  // exporting through a canvas also removes EXIF/GPS metadata
 }
 async function onDownload(full){
-  if(!full){ga('download_free');exportImage(false);dst('Downloaded.');return}   // free quality: no account needed
-  if(!sb){ga('download_full_click',{status:'no_auth_config'});exportImage(true);return}                          // accounts not configured yet
+  if(!full){ga('download_free');exportImage(false);dst('Downloaded.');return}
+  if(!sb){ga('download_full_click',{status:'no_auth_config'});exportImage(true);return}
   if(!user){ga('download_full_click',{status:'signed_out'});dst('Sign in to download at full quality.');openAuth('in');return}
   dst('Checking your account…');
   const r=await sb.rpc('export_full_image',{p_ref:uid()});
